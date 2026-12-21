@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ashish Kumar Yadav | Software Engineer</title>
+  <meta name="description"
+    content="I build things people can actually use, from the first screen to the server behind it. Software Engineer from Puducherry and Tamil Nadu, India.">
+  <meta name="theme-color" content="#FFF4C2">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ashish Kumar Yadav">
+  <meta property="og:title" content="Ashish Kumar Yadav — Software Engineer">
+  <meta property="og:description"
+    content="I build things people can actually use, from the first screen to the server behind it. Software Engineer from Puducherry and Tamil Nadu, India.">
+  <meta property="og:image" content="/assets/avatar.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="Ashish Kumar Yadav, Software Engineer">
+  <meta property="og:locale" content="en_IN">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ashish Kumar Yadav — Software Engineer">
+  <meta name="twitter:description"
+    content="I build things people can actually use, from the first screen to the server behind it. Software Engineer from Puducherry and Tamil Nadu, India.">
+  <meta name="twitter:image" content="/assets/avatar.png">
+  <meta name="twitter:image:alt" content="Ashish Kumar Yadav, Software Engineer">
+
+  <link rel="icon" type="image/png" href="/assets/avatar.png">
+  <link rel="apple-touch-icon" href="/assets/avatar.png">
+  <script>
+    (function () {
+      try {
+        var r = document.documentElement;
+        if (r.dataset.ssrTheme === "true") return;
+        var raw = localStorage.getItem("portfolio_theme_cache");
+        if (!raw) return;
+        var th = JSON.parse(raw);
+        if (!th || typeof th !== "object") return;
+        window.__PORTFOLIO_THEME__ = th;
+        r.dataset.portfolioTheme = th.id || "default-butter";
+        r.dataset.heroMode = th.heroMode || "light";
+        r.dataset.forceDark = th.forceDark ? "true" : "false";
+        var c = th.colors || {};
+        r.dataset.kbGrayscale = c.keyboardGrayscale ? "true" : "false";
+        var map = {
+          "--t-butter": c.butter, "--t-butter-2": c.butter2, "--t-cream": c.cream, "--t-white": c.white,
+          "--t-ink": c.ink, "--t-ink-2": c.ink2, "--t-ink-3": c.ink3, "--t-neon": c.neon, "--t-neon-dim": c.neonDim,
+          "--t-muted": c.muted, "--t-dark-muted": c.darkMuted, "--t-dark-fg": c.darkFg,
+          "--t-name-shadow": c.nameShadow, "--t-tag-bg": c.tagBg, "--t-tag-fg": c.tagFg,
+          "--t-tape-bg": c.tapeBg, "--t-tape-fg": c.tapeFg, "--t-tape-shadow": c.tapeShadow,
+          "--t-btn-bg": c.btnBg, "--t-btn-fg": c.btnFg, "--t-btn-shadow": c.btnShadow,
+          "--t-sticker-bg": c.stickerBg, "--t-sticker-fg": c.stickerFg, "--t-sticker-border": c.stickerBorder,
+          "--t-portrait-stage": c.portraitStageBg, "--t-portrait-win-bar": c.portraitWinBar,
+          "--t-portrait-win-bar-fg": c.portraitWinBarText, "--t-boot-bg": c.ink
+        };
+        for (var k in map) { if (map[k]) r.style.setProperty(k, map[k]); }
+        var htmlBg = th.forceDark ? c.ink : c.butter;
+        if (htmlBg) r.style.backgroundColor = htmlBg;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute("content", (th.forceDark ? c.ink : c.butter) || "#0b0b09");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&amp;family=Geist+Mono:wght@400;500&amp;family=Jersey+25&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap"
+    rel="stylesheet">
+</head>
+
+<body class="is-booting">
+  <script>
+    if (document.documentElement.dataset.forceDark === "true") {
+      document.body.classList.add("is-dark");
+    }
+  </script>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
+</html>

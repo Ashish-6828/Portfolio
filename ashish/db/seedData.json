@@ -1,0 +1,957 @@
+{
+  "meta": {
+    "title": "Ashish Kumar Yadav — Software Engineer",
+    "description": "I build things people can actually use, from the first screen to the server behind it. Software Engineer from Puducherry and Tamil Nadu, India.",
+    "logo": "<Ashish/K>",
+    "initials": "AKY",
+    "version": "v2.0",
+    "year": "2026",
+    "bootLine": "loading: first screen → server behind it"
+  },
+  "config": {
+    "email": "",
+    "phone": "",
+    "whatsapp": "",
+    "formEndpoint": "",
+    "contactEndpoint": ""
+  },
+  "chat": {
+    "endpoint": "/api/chat",
+    "geminiKey": "",
+    "model": "gemini-2.5-flash",
+    "name": "Lakshmi",
+    "title": "ask-lakshmi.ai",
+    "hint": "Ask **Lakshmi** anything",
+    "greeting": "Hi! I'm Lakshmi, Ashish's AI assistant. Ask me about his work, projects, skills or how to reach him.",
+    "suggestions": [
+      "What does Ashish build?",
+      "Where does he work now?",
+      "What's his tech stack?",
+      "Tell me about Cardigo",
+      "How can I hire Ashish?"
+    ]
+  },
+  "profile": {
+    "name": "Ashish Kumar Yadav.",
+    "shortName": "Ashish",
+    "firstName": "Ashish",
+    "restName": "Kumar Yadav.",
+    "role": "Software Engineer",
+    "location": "Puducherry and Tamil Nadu, India",
+    "tagline": "I build things people can actually use, from the first screen to the server behind it.",
+    "approach": "Different problems, different technologies, one common approach: build it from scratch, make it useful, and keep improving it.",
+    "portrait": "assets/portrait.png",
+    "portraitFile": "Ashish.png",
+    "avatar": "assets/avatar.png",
+    "coords": "11.94°N · 79.81°E",
+    "city": "Puducherry",
+    "cityCode": "PDY",
+    "timezone": "Asia/Kolkata",
+    "timezoneLabel": "IST"
+  },
+  "hero": {
+    "hi": "Hi, I'm",
+    "statement": "I build things people can ==actually use==, from the [[first screen]] to the [[server behind it.]]",
+    "primaryCta": "See my work",
+    "secondaryCta": "Let's talk",
+    "meta": "Software Engineer · Puducherry and Tamil Nadu, India",
+    "photoHint": "Drop your photo at",
+    "arcText": "SOFTWARE ✦ ENGINEER",
+    "sticker": [
+      "DEVELOP",
+      "DEPLOY",
+      "MAINTAIN"
+    ],
+    "hoverSticker": "hover to inspect ↘",
+    "scrollCue": "Scroll"
+  },
+  "marquee": {
+    "tech": [
+      "React",
+      "Next.js",
+      "TypeScript",
+      "React Native",
+      "Expo",
+      "Node.js",
+      "Express",
+      "Socket.IO",
+      "MongoDB",
+      "PostgreSQL",
+      "SQLite",
+      "Electron",
+      "Figma"
+    ],
+    "mottos": [
+      "Build it from scratch",
+      "Make it useful",
+      "Keep improving it"
+    ]
+  },
+  "approach": {
+    "label": "Things I've built",
+    "lead": "A collection of software I've worked on — from production applications and mobile ecosystems to small utilities that solve everyday problems.",
+    "columns": [
+      "Some started as ideas. Some came from real business requirements. Others were built simply because I wanted to understand how something worked.",
+      "Different problems, different technologies, one common approach: **build it from scratch, make it useful, and keep improving it.**"
+    ],
+    "stats": [
+      {
+        "value": [
+          {
+            "count": 10
+          },
+          "+"
+        ],
+        "text": "production web platforms I develop, deploy and maintain independently"
+      },
+      {
+        "value": [
+          {
+            "count": 38
+          }
+        ],
+        "text": "campuses across Tamil Nadu and Puducherry in the school network I'm redesigning for"
+      },
+      {
+        "value": [
+          {
+            "count": 62
+          },
+          {
+            "small": "→"
+          },
+          "5",
+          {
+            "small": "MB"
+          }
+        ],
+        "text": "Hydration Buddy's animations, after I packed them as AVIF",
+        "neon": true
+      },
+      {
+        "value": [
+          "~",
+          {
+            "count": 50
+          },
+          "%"
+        ],
+        "text": "higher production capacity from the reusable components I introduced at Agam"
+      }
+    ]
+  },
+  "sections": {
+    "work": {
+      "label": "Work",
+      "title": "Things I've built",
+      "sub": "Some of these solve my own problems, some were made for businesses, and some are how I learned. Here's the whole range.",
+      "hint": "keep scrolling"
+    },
+    "bench": {
+      "label": "More from the workbench",
+      "heading": "Web apps, business sites, portfolios and where I started."
+    },
+    "skills": {
+      "label": "Skills",
+      "title": "What I work with",
+      "sub": "I pick tools based on what the project needs. These are the ones I reach for.",
+      "dockHint": "hover a skill or a key"
+    },
+    "experience": {
+      "label": "Experience",
+      "title": "Where I've worked",
+      "sub": "I've had the opportunity to work in small development teams where I could take ownership of more than just individual tasks. That experience helped me understand the complete software development lifecycle — from understanding requirements to deploying and maintaining applications in production."
+    },
+    "education": {
+      "label": "Education",
+      "title": "Where it started"
+    },
+    "contact": {
+      "label": "Enquiry",
+      "title": "Have something in mind?",
+      "titleNeon": "Let's talk.",
+      "sub": "Maybe it's a role on your team, a website for your business or an idea you haven't fully shaped yet. Send me a few lines about it. You don't need a detailed brief to start the conversation.",
+      "topics": [
+        "Job Opportunity",
+        "Freelance Work",
+        "Collaborations",
+        "Others"
+      ]
+    }
+  },
+  "experience": [
+    {
+      "save": "SAVE_02",
+      "period": "November 2025 – Present",
+      "current": true,
+      "role": "Full Stack Engineer",
+      "company": "ACHARIYA WORLD CLASS EDUCATION",
+      "place": "Villianur, Puducherry",
+      "summary": "Currently working on developing and maintaining software platforms across education and business operations.",
+      "points": [
+        "Independently develop, deploy and maintain 10+ production web platforms across multiple domains and subdomains.",
+        "Build full-stack applications, including learning management systems, online examination platforms, careers portals and partnership platforms.",
+        "Developed an end-to-end MERN-based e-commerce platform from scratch, including authentication, REST APIs, database workflows and third-party payment integrations.",
+        "Design and implement backend APIs, database structures, authentication systems, JWT authorization and role-based access control.",
+        "Develop administrative dashboards and operational workflows for students, partners and internal teams.",
+        "Manage production deployments, server administration, domain configuration, migrations and ongoing application maintenance.",
+        "Troubleshoot production issues and implement long-term improvements to application reliability and maintainability."
+      ]
+    },
+    {
+      "save": "SAVE_01",
+      "period": "March 2025 – October 2025",
+      "current": false,
+      "role": "Junior Full Stack Developer",
+      "company": "AGAM CREATIVE STUDIO",
+      "place": "Kathirkaamam, Puducherry",
+      "summary": "Started my professional development journey as the second developer in the company, contributing to the transition from traditional website development towards modern component-driven applications.",
+      "points": [
+        "Helped modernize legacy WordPress, HTML and PHP-based projects by introducing React-based development.",
+        "Built and delivered production websites across multiple industries and business domains.",
+        "Introduced reusable frontend components and development patterns that contributed to approximately 50% higher production capacity.",
+        "Collaborated with the digital marketing team on technical SEO and code-level website optimization.",
+        "Handled client requirements, customizations, hosting, server configuration, deployment and production support.",
+        "Worked across multiple concurrent projects, taking responsibility from initial implementation through delivery and maintenance."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "sprite": "cap",
+      "years": "Oct 2020 → May 2024",
+      "degree": "B.E. in Computer Science and Engineering",
+      "school": "Surya Group of Institutions, Villupuram",
+      "desc": "This is where I built my base in data structures, algorithms, object-oriented programming, databases, operating systems and computer networks.",
+      "scoreLabel": "CGPA",
+      "score": "7.71",
+      "scorePercent": 77.1
+    }
+  ],
+  "achievements": [
+    {
+      "sprite": "trophy",
+      "year": "2025",
+      "org": "Simplar Academy",
+      "title": "Simplar Academy Hall of Fame 2025",
+      "desc": "Recognized by Simplar Academy for building Soul Sync, a comprehensive mental wellness platform."
+    },
+    {
+      "sprite": "medal",
+      "year": "2024",
+      "org": "Titan Leap",
+      "title": "Best Performer",
+      "desc": "Employment Skill Development Program, Titan Leap, 2024."
+    }
+  ],
+  "links": [
+    {
+      "label": "LinkedIn",
+      "text": "Ashish Kumar Yadav",
+      "href": "https://www.linkedin.com/in/ashish-yadav-4a2517341",
+      "icon": "linkedin"
+    },
+    {
+      "label": "GitHub",
+      "text": "Ashish-6828",
+      "href": "https://github.com/Ashish-6828",
+      "icon": "github"
+    },
+    {
+      "label": "LeetCode",
+      "text": " Ashish Kumar Yadav",
+      "href": "https://leetcode.com/",
+      "icon": "leetcode"
+    },
+    {
+      "label": "Instagram",
+      "text": "sam.dev_0100",
+      "href": "https://www.instagram.com/sam.dev_0100/",
+      "icon": "instagram",
+      "footerOnly": true
+    },
+    {
+      "label": "Discord",
+      "text": "samdev0010",
+      "copy": "samdev0010",
+      "icon": "discord",
+      "footerOnly": true
+    }
+  ],
+  "footer": {
+    "words": [
+      "BUILD IT.",
+      "MAKE IT USEFUL.",
+      "KEEP IMPROVING."
+    ],
+    "wordsLabel": "Eat. Make it useful. Keep improving it.",
+    "slot": "pieces → product",
+    "socialLabel": "Find me on",
+    "credit": "Designed and built by Ashish Kumar Yadav."
+  },
+  "skills": [
+    {
+      "area": "Frontend",
+      "sprite": "screen",
+      "tools": [
+        "React",
+        "Next.js",
+        "TypeScript",
+        "JavaScript",
+        "HTML",
+        "CSS",
+        "Tailwind CSS",
+        "Bootstrap"
+      ]
+    },
+    {
+      "area": "State management",
+      "sprite": "stack",
+      "tools": [
+        "Redux Toolkit",
+        "Zustand"
+      ]
+    },
+    {
+      "area": "Mobile",
+      "sprite": "phone",
+      "tools": [
+        "React Native",
+        "Expo"
+      ]
+    },
+    {
+      "area": "Backend",
+      "sprite": "server",
+      "tools": [
+        "Node.js",
+        "Express",
+        "REST APIs",
+        "Socket.IO",
+        "MERN stack"
+      ]
+    },
+    {
+      "area": "Databases",
+      "sprite": "db",
+      "tools": [
+        "MongoDB",
+        "PostgreSQL",
+        "SQLite",
+        "Firebase"
+      ]
+    },
+    {
+      "area": "Auth and integrations",
+      "sprite": "key",
+      "tools": [
+        "JWT",
+        "OAuth",
+        "Role-based access control",
+        "Webhooks",
+        "Payment integrations"
+      ]
+    },
+    {
+      "area": "Desktop and tooling",
+      "sprite": "terminal",
+      "tools": [
+        "Electron",
+        "Node.js command-line tools",
+        "Google Apps Script"
+      ]
+    },
+    {
+      "area": "Delivery",
+      "sprite": "rocket",
+      "tools": [
+        "Git",
+        "GitHub",
+        "CI/CD",
+        "Deployment",
+        "Server management"
+      ]
+    },
+    {
+      "area": "Design",
+      "sprite": "pen",
+      "tools": [
+        "Figma"
+      ]
+    }
+  ],
+  "keyboard": [
+    {
+      "tool": "JavaScript",
+      "icon": "javascript",
+      "cap": "#F7DF1E"
+    },
+    {
+      "tool": "TypeScript",
+      "icon": "typescript",
+      "cap": "#3178C6"
+    },
+    {
+      "tool": "React",
+      "icon": "react",
+      "cap": "#61DAFB"
+    },
+    {
+      "tool": "Next.js",
+      "icon": "nextdotjs",
+      "cap": "#111110"
+    },
+    {
+      "tool": "HTML",
+      "icon": "html5",
+      "cap": "#E34F26"
+    },
+    {
+      "tool": "CSS",
+      "icon": "css3",
+      "cap": "#1572B6"
+    },
+    {
+      "tool": "Tailwind CSS",
+      "icon": "tailwindcss",
+      "cap": "#06B6D4"
+    },
+    {
+      "tool": "Bootstrap",
+      "icon": "bootstrap",
+      "cap": "#7952B3"
+    },
+    {
+      "tool": "Redux Toolkit",
+      "icon": "redux",
+      "cap": "#764ABC"
+    },
+    {
+      "tool": "Zustand",
+      "text": "ZUSTAND",
+      "cap": "#FFE98A"
+    },
+    {
+      "tool": "React Native",
+      "icon": "react",
+      "sub": "NATIVE",
+      "cap": "#20232A"
+    },
+    {
+      "tool": "Expo",
+      "icon": "expo",
+      "cap": "#F6F3E4"
+    },
+    {
+      "tool": "Node.js",
+      "icon": "nodedotjs",
+      "cap": "#5FA04E"
+    },
+    {
+      "tool": "Express",
+      "icon": "express",
+      "cap": "#FFF4C2"
+    },
+    {
+      "tool": "REST APIs",
+      "text": "REST",
+      "cap": "#3BFF5B"
+    },
+    {
+      "tool": "Socket.IO",
+      "icon": "socketdotio",
+      "cap": "#FFFFFF"
+    },
+    {
+      "tool": "MERN stack",
+      "text": "MERN",
+      "cap": "#111110"
+    },
+    {
+      "tool": "MongoDB",
+      "icon": "mongodb",
+      "cap": "#47A248"
+    },
+    {
+      "tool": "PostgreSQL",
+      "icon": "postgresql",
+      "cap": "#4169E1"
+    },
+    {
+      "tool": "SQLite",
+      "icon": "sqlite",
+      "cap": "#003B57"
+    },
+    {
+      "tool": "Firebase",
+      "icon": "firebase",
+      "cap": "#FFCA28"
+    },
+    {
+      "tool": "JWT",
+      "icon": "jsonwebtokens",
+      "cap": "#FFFFFF"
+    },
+    {
+      "tool": "OAuth",
+      "text": "OAUTH",
+      "cap": "#111110"
+    },
+    {
+      "tool": "Role-based access control",
+      "text": "RBAC",
+      "cap": "#3BFF5B"
+    },
+    {
+      "tool": "Webhooks",
+      "text": "HOOKS",
+      "cap": "#FFE98A"
+    },
+    {
+      "tool": "Payment integrations",
+      "text": "PAY",
+      "cap": "#FFFFFF"
+    },
+    {
+      "tool": "Electron",
+      "icon": "electron",
+      "cap": "#47848F"
+    },
+    {
+      "tool": "Node.js command-line tools",
+      "text": ">_",
+      "cap": "#111110"
+    },
+    {
+      "tool": "Google Apps Script",
+      "icon": "googleappsscript",
+      "cap": "#4285F4"
+    },
+    {
+      "tool": "Git",
+      "icon": "git",
+      "cap": "#F05032"
+    },
+    {
+      "tool": "GitHub",
+      "icon": "github",
+      "cap": "#181717"
+    },
+    {
+      "tool": "CI/CD",
+      "text": "CI/CD",
+      "cap": "#3BFF5B"
+    },
+    {
+      "tool": "Deployment",
+      "text": "DEPLOY",
+      "cap": "#FFE98A"
+    },
+    {
+      "tool": "Server management",
+      "text": "SERVER",
+      "cap": "#FFFFFF"
+    },
+    {
+      "tool": "Figma",
+      "icon": "figma",
+      "cap": "#F24E1E"
+    }
+  ],
+  "featured": [
+    {
+      "kind": "Mobile app",
+      "status": "In development · Android first",
+      "title": "Cardigo",
+      "tagline": "your cardio, your progress",
+      "sprite": "route",
+      "tone": "neon",
+      "desc": "A tracker for walking, jogging and running. Recording runs in a native engine, so it keeps going with the screen locked. If the phone dies mid-run, you come back to a paused activity instead of a lost one. It works offline first, and a share studio lets you place your route over your own photos.",
+      "stack": [
+        "React Native",
+        "Expo",
+        "TypeScript",
+        "SQLite",
+        "MapLibre",
+        "Skia",
+        "Next.js",
+        "PostgreSQL"
+      ],
+      "links": [
+        {
+          "label": "Download APK v0.0.5",
+          "href": "https://github.com/Ashishks092/cardiomen/raw/v0.0.5/apk/cardiomen-0.0.5.apk",
+          "primary": true
+        },
+        {
+          "label": "Web version",
+          "href": "https://cardigo-web.vercel.app"
+        },
+        {
+          "label": "Code",
+          "href": "https://github.com/Ashishks092/cardiomen"
+        }
+      ]
+    },
+    {
+      "kind": "Desktop software",
+      "status": "Windows",
+      "title": "Hydration Buddy",
+      "tagline": "a little character that reminds you to drink water",
+      "sprite": "drop",
+      "tone": "ink",
+      "desc": "We all forget to drink water. So a little animated character walks onto your screen and reminds you. There are five buddies to choose from, quiet hours, your own messages and a seven-day chart. Everything stays on your PC. I packed the animations as AVIF, which brought them down from 62 MB to about 5 MB.",
+      "stack": [
+        "Electron",
+        "Node.js"
+      ],
+      "links": [
+        {
+          "label": "Download for Windows",
+          "href": "https://github.com/Ashishks092/hyderation-buddy/raw/main/releases/Hydration%20Buddy%20Setup%201.3.0.exe",
+          "primary": true
+        },
+        {
+          "label": "Code",
+          "href": "https://github.com/Ashishks092/hyderation-buddy"
+        }
+      ]
+    },
+    {
+      "kind": "npm package",
+      "status": "Published",
+      "title": "One Image Optimizer",
+      "tagline": "dull image prep, turned into one command",
+      "sprite": "compress",
+      "tone": "butter",
+      "desc": "Preparing images for a website is dull, so I turned it into one command. It compresses large images, renames them by folder and converts them to WebP, and it asks before changing anything.",
+      "stack": [
+        "Node.js",
+        "Sharp"
+      ],
+      "links": [
+        {
+          "label": "npm",
+          "href": "https://www.npmjs.com/package/one-image-optimizer",
+          "primary": true
+        },
+        {
+          "label": "Code",
+          "href": "https://github.com/Ashishks092/ONE-IMAGE-OPTIMIZER_NPM_PACKAGE"
+        }
+      ]
+    },
+    {
+      "kind": "Telegram bot",
+      "status": "Bot",
+      "title": "InstaSaver",
+      "tagline": "paste a link, get the media back",
+      "sprite": "chat",
+      "tone": "white",
+      "desc": "Paste a public Instagram post or reel link into the chat and the media comes back to you. It can also fetch profile pictures and stories from public accounts.",
+      "stack": [
+        "Node.js",
+        "Telegram Bot API",
+        "RapidAPI"
+      ],
+      "links": [
+        {
+          "label": "Code",
+          "href": "https://github.com/Ashishks092/InstaSaver_telegrambot",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "kind": "Web platform · Backend",
+      "status": "Server",
+      "title": "Mental health support platform",
+      "tagline": "the server behind it",
+      "sprite": "heart",
+      "tone": "ink",
+      "desc": "The server behind a platform with therapist bookings and reviews, journals, community posts, events, guides and real-time chat.",
+      "stack": [
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "Socket.IO",
+        "JWT"
+      ],
+      "links": [
+        {
+          "label": "Code",
+          "href": "https://github.com/Ashishks092/empathetic-mind-hub-server",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "kind": "Business website · Redesign",
+      "status": "38 campuses",
+      "title": "Achariya World Class Education",
+      "tagline": "a redesign for a school network",
+      "sprite": "school",
+      "tone": "neon",
+      "desc": "A redesign for a school network with 38 campuses across Tamil Nadu and Puducherry. My work includes a rebuilt navigation system, structured campus data and a masonry showcase for student achievements.",
+      "stack": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "Tailwind CSS"
+      ],
+      "links": []
+    }
+  ],
+  "workbench": [
+    {
+      "title": "Web apps & platforms",
+      "note": "Full apps with their own logic, data and users.",
+      "sprite": "screen",
+      "items": [
+        {
+          "name": "Imagenation",
+          "what": "Describe a picture in words and get an image back. Each generation uses one credit from the user's account.",
+          "stack": "React, Node.js, Express, MongoDB, ClipDrop API",
+          "links": [
+            {
+              "label": "Code",
+              "href": "https://github.com/Ashishks092/1Imagenation"
+            }
+          ]
+        },
+        {
+          "name": "Daily Thirukkural",
+          "what": "A calm way to read the Thirukkural daily. You can search and save kurals, and follow your reading habit on a calendar heatmap and charts.",
+          "stack": "React, TypeScript, Firebase, Zustand, Recharts",
+          "links": [
+            {
+              "label": "Code",
+              "href": "https://github.com/Ashishks092/dailythirukkural"
+            }
+          ]
+        },
+        {
+          "name": "SamUptime",
+          "what": "A small dashboard that keeps Render-hosted services awake, with Google Sheets and Apps Script doing the work in the background.",
+          "stack": "HTML, CSS, JavaScript, Google Apps Script",
+          "links": [
+            {
+              "label": "Code",
+              "href": "https://github.com/Ashishks092/sam-uptime"
+            }
+          ]
+        },
+        {
+          "name": "What's Cookin'",
+          "what": "Search and filter recipes, then open any one for the details.",
+          "stack": "React, TheMealDB API",
+          "links": [
+            {
+              "label": "Live",
+              "href": "https://1whatscookin.netlify.app/"
+            },
+            {
+              "label": "Code",
+              "href": "https://github.com/Ashishks092/WhatsCookin-"
+            }
+          ]
+        },
+        {
+          "name": "InstaWeather",
+          "what": "Current weather and the forecast in a clean, simple view.",
+          "stack": "React, WeatherAPI, Material UI",
+          "links": [
+            {
+              "label": "Code",
+              "href": "https://github.com/Ashishks092/InstaWeather"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Business & brand websites",
+      "note": "Sites for real businesses: academies, wholesalers, dealers, studios, a podcast and a taxi service.",
+      "sprite": "school",
+      "items": [
+        {
+          "name": "Math Hacks",
+          "what": "Vedic maths academy site with registration, an admin page and certificates emailed after approval",
+          "stack": "React, Tailwind CSS, Apps Script",
+          "links": [
+            {
+              "label": "GitHub",
+              "href": "https://github.com/Ashishks092/maths-hack-academy"
+            }
+          ]
+        },
+        {
+          "name": "Star Metal Store",
+          "what": "Website for a Pondicherry wholesaler of kitchen and hotel equipment, trading since 1988",
+          "stack": "React, Tailwind CSS",
+          "links": [
+            {
+              "label": "GitHub",
+              "href": "https://github.com/Ashishks092/star-metal-store"
+            }
+          ]
+        },
+        {
+          "name": "Shivam Machine Tools",
+          "what": "Machinery catalogue and blog for a Chennai dealer",
+          "stack": "React, Tailwind CSS",
+          "links": [
+            {
+              "label": "GitHub",
+              "href": "https://github.com/Ashishks092/shivan-machine-tools"
+            }
+          ]
+        },
+        {
+          "name": "PrintKit",
+          "what": "Product website for a print studio",
+          "stack": "React, TypeScript, Tailwind CSS",
+          "links": [
+            {
+              "label": "GitHub",
+              "href": "https://github.com/Ashishks092/printkit"
+            }
+          ]
+        },
+        {
+          "name": "Wild South Raiders",
+          "what": "Podcast website with episodes, FAQ and contact",
+          "stack": "Next.js, TypeScript, Framer Motion",
+          "links": [
+            {
+              "label": "GitHub",
+              "href": "https://github.com/Ashishks092/wsr"
+            }
+          ]
+        },
+        {
+          "name": "Error Studio",
+          "what": "Photography and videography studio site, customised from a React template",
+          "stack": "React",
+          "links": [
+            {
+              "label": "GitHub",
+              "href": "https://github.com/Ashishks092/error-studio"
+            }
+          ]
+        },
+        {
+          "name": "Samhub Innovations",
+          "what": "Branding agency site, customised from a Next.js template",
+          "stack": "Next.js",
+          "links": [
+            {
+              "label": "GitHub",
+              "href": "https://github.com/Ashishks092/samhub2.0"
+            }
+          ]
+        },
+        {
+          "name": "Dreams One Way Taxi",
+          "what": "Puducherry taxi booking site, customised from a template",
+          "stack": "HTML, Bootstrap, JavaScript",
+          "links": [
+            {
+              "label": "GitHub",
+              "href": "https://github.com/Ashishks092/dreamsonewaytaxi"
+            }
+          ]
+        },
+        {
+          "name": "TN-31 Holidays",
+          "what": "Travel website layout, recreated from a reference design",
+          "stack": "HTML, Bootstrap, JavaScript",
+          "links": [
+            {
+              "label": "GitHub",
+              "href": "https://github.com/Ashishks092/tn31holidays"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Portfolio websites",
+      "note": "One for me, one for a UI/UX designer.",
+      "sprite": "pen",
+      "items": [
+        {
+          "name": "My earlier portfolio",
+          "what": "A React site with animated and 3D elements, adapted from an open-source design.",
+          "stack": "React",
+          "links": [
+            {
+              "label": "Live",
+              "href": "https://Ashishkportfolio.netlify.app/"
+            },
+            {
+              "label": "Code",
+              "href": "https://github.com/Ashishks092/-AshishK-Portfolio"
+            }
+          ]
+        },
+        {
+          "name": "Abirami K, UI/UX designer",
+          "what": "A portfolio customised from ThemeWagon's Picto template, with a PHP enquiry form.",
+          "stack": "HTML, PHP",
+          "links": [
+            {
+              "label": "Code",
+              "href": "https://github.com/Ashishks092/Abirami-K-PORTFOLIIO"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Early practice",
+      "note": "From my learning days.",
+      "sprite": "cap",
+      "items": [
+        {
+          "name": "ABC Academy",
+          "what": "A React layout for an education website, from my learning days.",
+          "stack": "React",
+          "links": [
+            {
+              "label": "Code",
+              "href": "https://github.com/Ashishks092/ABC-academy"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nav": [
+    {
+      "id": "work",
+      "href": "#work",
+      "label": "Work"
+    },
+    {
+      "id": "skills",
+      "href": "#skills",
+      "label": "Skills"
+    },
+    {
+      "id": "experience",
+      "href": "#experience",
+      "label": "Experience"
+    },
+    {
+      "id": "education",
+      "href": "#education",
+      "label": "Education"
+    },
+    {
+      "id": "contact",
+      "href": "#contact",
+      "label": "Contact"
+    }
+  ]
+}

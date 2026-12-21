@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Secrets & environment variables
+.env
+.env.*
+ashish/db/.jwt_secret
+**/.jwt_secret
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
