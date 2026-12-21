@@ -51,7 +51,34 @@ function getJwtSecret() {
 const JWT_SECRET = getJwtSecret();
 
 const app = express();
-app.use(cors());
+
+const DEFAULT_ORIGINS = [
+  "https://aashishkumaryadav.netlify.app",
+  "https://ashishadmin.netlify.app",
+  "https://portfolio-do9x.onrender.com",
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://localhost:5000"
+];
+const EXTRA_ORIGINS = (process.env.ALLOWED_ORIGINS || "")
+  .split(",")
+  .map(s => s.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+const ALLOWED_ORIGINS = new Set([...DEFAULT_ORIGINS, ...EXTRA_ORIGINS]);
+
+app.use(
+  cors({
+    origin(origin, cb) {
+      if (!origin) return cb(null, true);
+      const clean = origin.replace(/\/+$/, "");
+      if (ALLOWED_ORIGINS.has(clean)) return cb(null, true);
+      return cb(null, false);
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+  })
+);
 app.use(express.json({ limit: "5mb" }));
 
 // Multer config for image uploads

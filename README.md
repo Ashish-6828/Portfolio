@@ -29,16 +29,17 @@ Full-stack portfolio website separated into 3 independent apps: `backend/`, `fro
 ```
 
 ## Live Deployment (Split Hosting)
-- **Backend (Render):** `https://portfolio-do9x.onrender.com`
+- **Backend (Render):** https://portfolio-do9x.onrender.com
   - Root Directory: `backend`, Build Command: `npm install`, Start Command: `node server.js`
-  - Env vars: `MONGODB_URI`, `MONGODB_DB_NAME=ashish_portfolio`, `JWT_SECRET`
+  - Env vars: `MONGODB_URI`, `MONGODB_DB_NAME=ashish_portfolio`, `JWT_SECRET`, `ALLOWED_ORIGINS`
+  - CORS restricted to `https://aashishkumaryadav.netlify.app`, `https://ashishadmin.netlify.app`, and localhost dev ports.
   - `/admin` is blocked with HTTP `404` on the backend.
-- **Public Frontend (Netlify):**
+- **Public Frontend (Netlify):** https://aashishkumaryadav.netlify.app
   - Base directory: `frontend`, Build command: `npm run build`, Publish directory: `dist`
   - `frontend/netlify.toml` proxies `/api/*` & `/uploads/*` to Render and returns `404` for `/admin` & `/admin/*`.
-- **Admin Dashboard (Separate Netlify site OR local):**
+- **Admin Dashboard (Netlify):** https://ashishadmin.netlify.app
   - Base directory: `admin`, Build command: `npm run build`, Publish directory: `dist`
-  - Optional env var: `VITE_PORTFOLIO_URL=https://<your-portfolio-site>.netlify.app`
+  - `admin/netlify.toml` proxies `/api/*` & `/uploads/*` to Render and sets `VITE_PORTFOLIO_URL=https://aashishkumaryadav.netlify.app`.
 
 ## Local Setup & Run
 

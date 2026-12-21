@@ -1,5 +1,8 @@
 export const TOKEN_KEY = "portfolio_admin_token";
-export const PORTFOLIO_URL = (import.meta.env.VITE_PORTFOLIO_URL || "http://localhost:5173").replace(/\/+$/, "");
+export const PORTFOLIO_URL = (
+  import.meta.env.VITE_PORTFOLIO_URL ||
+  (import.meta.env.DEV ? "http://localhost:5173" : "https://aashishkumaryadav.netlify.app")
+).replace(/\/+$/, "");
 
 export const SPRITES = [
   "screen", "stack", "phone", "server", "db", "key", "terminal", "rocket",
