@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { TOKEN_KEY, adminApi } from "../../utils/adminApi";
+import { TOKEN_KEY, adminApi } from "../utils/adminApi";
 
 export function SystemTab({ onReload, onUnauthorized, toast }) {
   const [cur, setCur] = useState("");

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ICONS, SPRITES } from "../../utils/adminApi";
+import { ICONS, SPRITES } from "../utils/adminApi";
 
 export function SkillsTab({ portfolio, onSaveSection, toast }) {
   const [skills, setSkills] = useState(() =>

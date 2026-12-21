@@ -1,4 +1,5 @@
 import React from "react";
+import { PORTFOLIO_URL } from "../utils/adminApi";
 
 export function OverviewTab({ overview, onNavigate }) {
   const s = overview?.stats || {};
@@ -55,7 +56,7 @@ export function OverviewTab({ overview, onNavigate }) {
           <button className="btn" onClick={() => onNavigate("enquiries")}>
             View Enquiries ({s.totalEnquiries ?? 0})
           </button>
-          <a className="btn" href="/" target="_blank" rel="noopener">
+          <a className="btn" href={PORTFOLIO_URL} target="_blank" rel="noopener">
             Open Live Site ↗
           </a>
         </div>

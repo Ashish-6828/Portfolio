@@ -16,20 +16,15 @@
 
 [[redirects]]
   from = "/admin"
-  to = "/admin.html"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/admin/"
-  to = "/admin.html"
-  status = 200
+  to = "/404.html"
+  status = 404
   force = true
 
 [[redirects]]
   from = "/admin/*"
-  to = "/admin.html"
-  status = 200
+  to = "/404.html"
+  status = 404
+  force = true
 
 [[redirects]]
   from = "/*"

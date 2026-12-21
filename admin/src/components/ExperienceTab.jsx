@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { SPRITES } from "../../utils/adminApi";
+import { SPRITES } from "../utils/adminApi";
 
 export function ExperienceTab({ portfolio, onSaveSection, toast }) {
   const [exps, setExps] = useState(() =>

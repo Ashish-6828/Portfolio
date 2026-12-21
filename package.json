@@ -2,12 +2,15 @@
   "name": "ashish-portfolio",
   "version": "1.0.0",
   "private": true,
-  "description": "Ashish Kumar Yadav Portfolio — separated backend & frontend",
+  "description": "Ashish Kumar Yadav Portfolio — separated backend, frontend & admin",
   "scripts": {
-    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "install:all": "npm --prefix backend install && npm --prefix frontend install && npm --prefix admin install",
     "build": "npm --prefix frontend run build",
+    "build:admin": "npm --prefix admin run build",
+    "build:all": "npm --prefix frontend run build && npm --prefix admin run build",
     "start": "npm --prefix backend start",
     "dev:backend": "npm --prefix backend run dev",
-    "dev:frontend": "npm --prefix frontend run dev"
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:admin": "npm --prefix admin run dev"
   }
 }

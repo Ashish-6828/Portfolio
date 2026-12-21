@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { uploadAssetFile } from "../../utils/adminApi";
+import { uploadAssetFile } from "../utils/adminApi";
 
 export function ProfileTab({ portfolio, onSaveSection, toast, onUnauthorized }) {
   const [meta, setMeta] = useState({ ...portfolio.meta });

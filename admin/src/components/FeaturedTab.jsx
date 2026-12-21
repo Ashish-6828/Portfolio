@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { SPRITES, TONES, uploadAssetFile } from "../../utils/adminApi";
+import { SPRITES, TONES, uploadAssetFile } from "../utils/adminApi";
 
 export function FeaturedTab({ portfolio, onSaveSection, toast, onUnauthorized }) {
   const [list, setList] = useState(() =>

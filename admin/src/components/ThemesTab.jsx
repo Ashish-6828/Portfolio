@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { PORTFOLIO_URL } from "../utils/adminApi";
 
 const COLOR_FIELDS = [
   ["butter", "Page Background"],
@@ -91,7 +92,7 @@ export function ThemesTab({ portfolio, themes, onUpdateTheme, toast }) {
               Select a preset theme below to instantly restyle the live portfolio frontend (without altering layout).
             </p>
           </div>
-          <a className="btn btn-sm" href="/" target="_blank" rel="noopener">
+          <a className="btn btn-sm" href={PORTFOLIO_URL} target="_blank" rel="noopener">
             Preview Live ↗
           </a>
         </div>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { TOKEN_KEY, adminApi } from "../../utils/adminApi";
+import { PORTFOLIO_URL, TOKEN_KEY, adminApi } from "../utils/adminApi";
 import { LoginPage } from "./LoginPage";
 import { OverviewTab } from "./OverviewTab";
 import { ThemesTab } from "./ThemesTab";
@@ -170,7 +170,7 @@ export function AdminApp() {
               </div>
             ))}
             <div className="sidebar-foot">
-              <a className="btn" href="/" target="_blank" rel="noopener">
+              <a className="btn" href={PORTFOLIO_URL} target="_blank" rel="noopener">
                 Open Live Portfolio ↗
               </a>
               <button className="btn btn-danger" type="button" onClick={() => logout()}>
@@ -193,7 +193,7 @@ export function AdminApp() {
               </div>
               <div className="topbar-actions">
                 <span className="chip">Theme: {overview?.stats?.activeTheme || ""}</span>
-                <a className="btn btn-sm" href="/" target="_blank" rel="noopener">
+                <a className="btn btn-sm" href={PORTFOLIO_URL} target="_blank" rel="noopener">
                   Preview Frontend ↗
                 </a>
               </div>

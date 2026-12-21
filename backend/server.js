@@ -694,33 +694,16 @@ async function sendPortfolioHtml(_req, res) {
   res.type("html").send(html);
 }
 
-async function sendAdminHtml(_req, res) {
-  const adminPath = path.join(DIST_DIR, "admin.html");
-  if (!fs.existsSync(adminPath)) {
-    return res.status(503).send("Admin build missing. Run `npm run build` in the frontend directory.");
-  }
-  let html = fs.readFileSync(adminPath, "utf8");
-  try {
-    const { profile } = await getThemeBootstrap();
-    const avatarUrl = resolvePublicAsset(profile?.avatar);
-    html = html.replace(
-      /<link\s+rel="icon"\s+[^>]*>/i,
-      `<link rel="icon" type="image/png" href="${escapeAttr(avatarUrl)}">`
-    );
-  } catch (err) {
-    console.error("[admin html]", err);
-  }
-  res.setHeader("Cache-Control", "no-store");
-  res.type("html").send(html);
-}
-
 app.use("/uploads", express.static(UPLOAD_DIR));
 app.use(express.static(DIST_DIR, { index: false }));
 
 app.get("/", sendPortfolioHtml);
 app.get("/index.html", sendPortfolioHtml);
-app.get("/admin", sendAdminHtml);
-app.use("/admin", sendAdminHtml);
+
+// Block /admin route on public server (admin runs from standalone admin/ app)
+app.use("/admin", (_req, res) => {
+  res.status(404).json({ error: "Not found" });
+});
 
 // Return JSON 404 for unknown API routes instead of SPA HTML
 app.use("/api", (_req, res) => {
@@ -740,7 +723,7 @@ async function start() {
     await initDatabase();
     const server = app.listen(PORT, () => {
       console.log(`Portfolio server running at http://localhost:${PORT}`);
-      console.log(`Admin dashboard available at http://localhost:${PORT}/admin`);
+      console.log("Admin dashboard is hosted separately from the admin/ folder.");
     });
     const shutdown = async () => {
       server.close();

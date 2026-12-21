@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ICONS } from "../../utils/adminApi";
+import { ICONS } from "../utils/adminApi";
 
 export function ContactTab({ portfolio, onSaveSection, toast }) {
   const [config, setConfig] = useState({ ...portfolio.config });
