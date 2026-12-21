@@ -23,6 +23,15 @@ Full-stack portfolio website with an Admin Dashboard, separated into `backend/` 
 
 ## Setup & Run
 
+### Configure MongoDB Atlas
+Create `backend/.env` (see `backend/.env.example`):
+```env
+PORT=5000
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-url>/?retryWrites=true&w=majority
+MONGODB_DB_NAME=ashish_portfolio
+```
+> **Security:** Never commit `backend/.env` to GitHub. When deploying on Render / Railway / etc., set `MONGODB_URI` (and optionally `JWT_SECRET`, `ADMIN_PASSWORD`) in the hosting dashboard's Environment Variables.
+
 ### Install dependencies
 ```bash
 npm run install:all

@@ -1,5 +1,6 @@
 const path = require("path");
 const fs = require("fs");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 const crypto = require("crypto");
 const express = require("express");
 const cors = require("cors");
@@ -8,15 +9,25 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 const {
-  db,
   initDatabase,
+  closeDatabase,
+  getDbStatus,
   seedPortfolioSections,
   getAllSections,
   getSection,
   saveSection,
   getPublicPortfolio,
   getThemeBootstrap,
-  logActivity
+  getAdminByUsername,
+  getAdminById,
+  updateAdminPassword,
+  createEnquiry,
+  getEnquiries,
+  countEnquiries,
+  updateEnquiryStatus,
+  deleteEnquiry,
+  logActivity,
+  getRecentLogs
 } = require("./db/database");
 const { THEMES } = require("./db/themes");
 
@@ -26,7 +37,6 @@ const DIST_DIR = process.env.FRONTEND_DIST_DIR || path.join(__dirname, "..", "fr
 const SECRET_FILE = path.join(__dirname, "db", ".jwt_secret");
 
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-initDatabase();
 
 function getJwtSecret() {
   if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
@@ -97,12 +107,12 @@ function requireAuth(req, res, next) {
 // ---------- PUBLIC API ----------
 
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, time: new Date().toISOString() });
+  res.json({ ok: true, db: getDbStatus(), time: new Date().toISOString() });
 });
 
-app.get("/api/portfolio", (_req, res) => {
+app.get("/api/portfolio", async (_req, res) => {
   try {
-    const data = getPublicPortfolio();
+    const data = await getPublicPortfolio();
     res.json({ ok: true, data });
   } catch (err) {
     console.error("[api/portfolio]", err);
@@ -110,7 +120,7 @@ app.get("/api/portfolio", (_req, res) => {
   }
 });
 
-app.post("/api/contact", (req, res) => {
+app.post("/api/contact", async (req, res) => {
   try {
     const body = req.body || {};
     // Honeypot check
@@ -133,13 +143,9 @@ app.post("/api/contact", (req, res) => {
       return res.status(400).json({ error: "Please provide a valid name, email, and message." });
     }
 
-    const now = new Date().toISOString();
-    const info = db
-      .prepare("INSERT INTO enquiries (name, email, phone, topic, message, status, ip, created_at) VALUES (?, ?, ?, ?, ?, 'unread', ?, ?)")
-      .run(name, email, phone, topic, message, ip, now);
-
-    logActivity("ENQUIRY_RECEIVED", `From ${name} (${email}) — ${topic}`);
-    res.status(201).json({ ok: true, id: Number(info.lastInsertRowid) });
+    const id = await createEnquiry({ name, email, phone, topic, message, ip });
+    await logActivity("ENQUIRY_RECEIVED", `From ${name} (${email}) — ${topic}`);
+    res.status(201).json({ ok: true, id });
   } catch (err) {
     console.error("[api/contact]", err);
     res.status(500).json({ error: "Failed to save message" });
@@ -234,7 +240,7 @@ app.post("/api/chat", async (req, res) => {
     const list = Array.isArray(messages) ? messages : [];
     const lastUserMsg = [...list].reverse().find(m => m && m.role === "user")?.text || "";
 
-    const { data } = getAllSections();
+    const { data } = await getAllSections();
     const chat = data.chat || {};
     const profile = data.profile || {};
 
@@ -278,37 +284,47 @@ app.post("/api/chat", async (req, res) => {
 
 // ---------- AUTH API ----------
 
-app.post("/api/auth/login", (req, res) => {
-  const { username, password } = req.body || {};
-  if (!username || !password) {
-    return res.status(400).json({ error: "Username and password required" });
+app.post("/api/auth/login", async (req, res) => {
+  try {
+    const { username, password } = req.body || {};
+    if (!username || !password) {
+      return res.status(400).json({ error: "Username and password required" });
+    }
+    const user = await getAdminByUsername(String(username).trim());
+    if (!user || !bcrypt.compareSync(String(password), user.password_hash)) {
+      return res.status(401).json({ error: "Invalid username or password" });
+    }
+    const token = jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, { expiresIn: "7d" });
+    await logActivity("ADMIN_LOGIN", `User ${user.username} logged in`);
+    res.json({ ok: true, token, user: { id: user.id, username: user.username } });
+  } catch (err) {
+    console.error("[api/auth/login]", err);
+    res.status(500).json({ error: "Login failed" });
   }
-  const user = db.prepare("SELECT * FROM admin_users WHERE username = ?").get(String(username).trim());
-  if (!user || !bcrypt.compareSync(String(password), user.password_hash)) {
-    return res.status(401).json({ error: "Invalid username or password" });
-  }
-  const token = jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, { expiresIn: "7d" });
-  logActivity("ADMIN_LOGIN", `User ${user.username} logged in`);
-  res.json({ ok: true, token, user: { id: user.id, username: user.username } });
 });
 
 app.get("/api/auth/me", requireAuth, (req, res) => {
   res.json({ ok: true, user: { id: req.user.id, username: req.user.username } });
 });
 
-app.post("/api/auth/password", requireAuth, (req, res) => {
-  const { currentPassword, newPassword } = req.body || {};
-  if (!currentPassword || !newPassword || String(newPassword).length < 6) {
-    return res.status(400).json({ error: "New password must be at least 6 characters" });
+app.post("/api/auth/password", requireAuth, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body || {};
+    if (!currentPassword || !newPassword || String(newPassword).length < 6) {
+      return res.status(400).json({ error: "New password must be at least 6 characters" });
+    }
+    const user = await getAdminById(req.user.id);
+    if (!user || !bcrypt.compareSync(String(currentPassword), user.password_hash)) {
+      return res.status(400).json({ error: "Current password is incorrect" });
+    }
+    const hash = bcrypt.hashSync(String(newPassword), 10);
+    await updateAdminPassword(user.id, hash);
+    await logActivity("PASSWORD_CHANGED", `Admin password updated`);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("[api/auth/password]", err);
+    res.status(500).json({ error: "Failed to update password" });
   }
-  const user = db.prepare("SELECT * FROM admin_users WHERE id = ?").get(req.user.id);
-  if (!user || !bcrypt.compareSync(String(currentPassword), user.password_hash)) {
-    return res.status(400).json({ error: "Current password is incorrect" });
-  }
-  const hash = bcrypt.hashSync(String(newPassword), 10);
-  db.prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?").run(hash, user.id);
-  logActivity("PASSWORD_CHANGED", `Admin password updated`);
-  res.json({ ok: true });
 });
 
 // ---------- ADMIN API ----------
@@ -335,142 +351,193 @@ const ALLOWED_SECTIONS = new Set([
   "settings"
 ]);
 
-app.get("/api/admin/overview", requireAuth, (_req, res) => {
-  const { data, lastUpdated } = getAllSections();
-  const unreadCount = db.prepare("SELECT COUNT(*) AS cnt FROM enquiries WHERE status = 'unread'").get().cnt;
-  const totalEnquiries = db.prepare("SELECT COUNT(*) AS cnt FROM enquiries").get().cnt;
-  const recentLogs = db.prepare("SELECT * FROM activity_logs ORDER BY id DESC LIMIT 12").all();
-  const settings = data.settings || { themeId: "default-butter" };
-  const activeTheme = THEMES[settings.themeId] || THEMES["default-butter"];
+app.get("/api/admin/overview", requireAuth, async (_req, res) => {
+  try {
+    const [{ data, lastUpdated }, { unreadCount, totalEnquiries }, recentLogs] = await Promise.all([
+      getAllSections(),
+      countEnquiries(),
+      getRecentLogs(12)
+    ]);
+    const settings = data.settings || { themeId: "default-butter" };
+    const activeTheme = THEMES[settings.themeId] || THEMES["default-butter"];
 
-  res.json({
-    ok: true,
-    stats: {
-      featuredProjects: (data.featured || []).length,
-      workbenchCategories: (data.workbench || []).length,
-      workbenchItems: (data.workbench || []).reduce((acc, c) => acc + (c.items?.length || 0), 0),
-      skillAreas: (data.skills || []).length,
-      keyboardKeys: (data.keyboard || []).length,
-      experiences: (data.experience || []).length,
-      unreadEnquiries: unreadCount,
-      totalEnquiries,
-      activeTheme: activeTheme.name,
-      activeThemeId: activeTheme.id,
+    res.json({
+      ok: true,
+      stats: {
+        featuredProjects: (data.featured || []).length,
+        workbenchCategories: (data.workbench || []).length,
+        workbenchItems: (data.workbench || []).reduce((acc, c) => acc + (c.items?.length || 0), 0),
+        skillAreas: (data.skills || []).length,
+        keyboardKeys: (data.keyboard || []).length,
+        experiences: (data.experience || []).length,
+        unreadEnquiries: unreadCount,
+        totalEnquiries,
+        activeTheme: activeTheme.name,
+        activeThemeId: activeTheme.id,
+        lastUpdated
+      },
+      recentLogs
+    });
+  } catch (err) {
+    console.error("[api/admin/overview]", err);
+    res.status(500).json({ error: "Failed to load overview" });
+  }
+});
+
+app.get("/api/admin/portfolio", requireAuth, async (_req, res) => {
+  try {
+    const { data, lastUpdated } = await getAllSections();
+    res.json({
+      ok: true,
+      data,
+      themes: Object.values(THEMES),
       lastUpdated
-    },
-    recentLogs
-  });
-});
-
-app.get("/api/admin/portfolio", requireAuth, (_req, res) => {
-  const { data, lastUpdated } = getAllSections();
-  res.json({
-    ok: true,
-    data,
-    themes: Object.values(THEMES),
-    lastUpdated
-  });
-});
-
-app.put("/api/admin/section/:key", requireAuth, (req, res) => {
-  const key = req.params.key;
-  if (!ALLOWED_SECTIONS.has(key)) {
-    return res.status(400).json({ error: `Unknown section key: ${key}` });
+    });
+  } catch (err) {
+    console.error("[api/admin/portfolio]", err);
+    res.status(500).json({ error: "Failed to load portfolio" });
   }
-  const value = req.body?.value !== undefined ? req.body.value : req.body;
-  if (value === undefined) {
-    return res.status(400).json({ error: "Missing section payload" });
-  }
-  const updatedAt = saveSection(key, value);
-  logActivity("SECTION_UPDATED", `Updated '${key}'`);
-  res.json({ ok: true, key, updatedAt });
 });
 
-app.put("/api/admin/theme", requireAuth, (req, res) => {
-  const { themeId, customColors, enableSound, enableTrail, enable3DKeyboard } = req.body || {};
-  if (themeId && !THEMES[themeId]) {
-    return res.status(400).json({ error: "Invalid themeId" });
+app.put("/api/admin/section/:key", requireAuth, async (req, res) => {
+  try {
+    const key = req.params.key;
+    if (!ALLOWED_SECTIONS.has(key)) {
+      return res.status(400).json({ error: `Unknown section key: ${key}` });
+    }
+    const value = req.body?.value !== undefined ? req.body.value : req.body;
+    if (value === undefined) {
+      return res.status(400).json({ error: "Missing section payload" });
+    }
+    const updatedAt = await saveSection(key, value);
+    await logActivity("SECTION_UPDATED", `Updated '${key}'`);
+    res.json({ ok: true, key, updatedAt });
+  } catch (err) {
+    console.error("[api/admin/section]", err);
+    res.status(500).json({ error: "Failed to update section" });
   }
-  const current = getSection("settings") || {
-    themeId: "default-butter",
-    customColors: {},
-    enableSound: true,
-    enableTrail: true,
-    enable3DKeyboard: true
-  };
-
-  const next = {
-    ...current,
-    ...(themeId !== undefined ? { themeId } : {}),
-    ...(customColors !== undefined ? { customColors } : {}),
-    ...(enableSound !== undefined ? { enableSound: !!enableSound } : {}),
-    ...(enableTrail !== undefined ? { enableTrail: !!enableTrail } : {}),
-    ...(enable3DKeyboard !== undefined ? { enable3DKeyboard: !!enable3DKeyboard } : {})
-  };
-
-  const updatedAt = saveSection("settings", next);
-  logActivity("THEME_UPDATED", `Theme set to ${next.themeId}`);
-  res.json({ ok: true, settings: next, theme: THEMES[next.themeId], updatedAt });
 });
 
-app.post("/api/admin/upload", requireAuth, upload.single("file"), (req, res) => {
+app.put("/api/admin/theme", requireAuth, async (req, res) => {
+  try {
+    const { themeId, customColors, enableSound, enableTrail, enable3DKeyboard } = req.body || {};
+    if (themeId && !THEMES[themeId]) {
+      return res.status(400).json({ error: "Invalid themeId" });
+    }
+    const current = (await getSection("settings")) || {
+      themeId: "default-butter",
+      customColors: {},
+      enableSound: true,
+      enableTrail: true,
+      enable3DKeyboard: true
+    };
+
+    const next = {
+      ...current,
+      ...(themeId !== undefined ? { themeId } : {}),
+      ...(customColors !== undefined ? { customColors } : {}),
+      ...(enableSound !== undefined ? { enableSound: !!enableSound } : {}),
+      ...(enableTrail !== undefined ? { enableTrail: !!enableTrail } : {}),
+      ...(enable3DKeyboard !== undefined ? { enable3DKeyboard: !!enable3DKeyboard } : {})
+    };
+
+    const updatedAt = await saveSection("settings", next);
+    await logActivity("THEME_UPDATED", `Theme set to ${next.themeId}`);
+    res.json({ ok: true, settings: next, theme: THEMES[next.themeId], updatedAt });
+  } catch (err) {
+    console.error("[api/admin/theme]", err);
+    res.status(500).json({ error: "Failed to update theme" });
+  }
+});
+
+app.post("/api/admin/upload", requireAuth, upload.single("file"), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: "No image uploaded" });
   }
   const url = `/uploads/${req.file.filename}`;
-  logActivity("FILE_UPLOADED", url);
+  await logActivity("FILE_UPLOADED", url);
   res.json({ ok: true, url, filename: req.file.filename });
 });
 
-app.get("/api/admin/enquiries", requireAuth, (_req, res) => {
-  const rows = db.prepare("SELECT * FROM enquiries ORDER BY id DESC").all();
-  res.json({ ok: true, enquiries: rows });
-});
-
-app.patch("/api/admin/enquiries/:id", requireAuth, (req, res) => {
-  const id = Number(req.params.id);
-  const status = String(req.body?.status || "").trim();
-  if (!["unread", "read", "replied", "archived"].includes(status)) {
-    return res.status(400).json({ error: "Invalid status" });
+app.get("/api/admin/enquiries", requireAuth, async (_req, res) => {
+  try {
+    const rows = await getEnquiries();
+    res.json({ ok: true, enquiries: rows });
+  } catch (err) {
+    console.error("[api/admin/enquiries]", err);
+    res.status(500).json({ error: "Failed to load enquiries" });
   }
-  db.prepare("UPDATE enquiries SET status = ? WHERE id = ?").run(status, id);
-  logActivity("ENQUIRY_STATUS", `Enquiry #${id} marked as ${status}`);
-  res.json({ ok: true });
 });
 
-app.delete("/api/admin/enquiries/:id", requireAuth, (req, res) => {
-  const id = Number(req.params.id);
-  db.prepare("DELETE FROM enquiries WHERE id = ?").run(id);
-  logActivity("ENQUIRY_DELETED", `Enquiry #${id} deleted`);
-  res.json({ ok: true });
-});
-
-app.get("/api/admin/export", requireAuth, (_req, res) => {
-  const { data } = getAllSections();
-  res.setHeader("Content-Disposition", 'attachment; filename="portfolio-backup.json"');
-  res.json(data);
-});
-
-app.post("/api/admin/import", requireAuth, (req, res) => {
-  const payload = req.body;
-  if (!payload || typeof payload !== "object") {
-    return res.status(400).json({ error: "Invalid backup JSON" });
-  }
-  let count = 0;
-  for (const [key, val] of Object.entries(payload)) {
-    if (ALLOWED_SECTIONS.has(key) && val !== undefined) {
-      saveSection(key, val);
-      count++;
+app.patch("/api/admin/enquiries/:id", requireAuth, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const status = String(req.body?.status || "").trim();
+    if (!["unread", "read", "replied", "archived"].includes(status)) {
+      return res.status(400).json({ error: "Invalid status" });
     }
+    await updateEnquiryStatus(id, status);
+    await logActivity("ENQUIRY_STATUS", `Enquiry #${id} marked as ${status}`);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("[api/admin/enquiries/:id PATCH]", err);
+    res.status(500).json({ error: "Failed to update enquiry" });
   }
-  logActivity("DATA_IMPORTED", `Imported ${count} sections`);
-  res.json({ ok: true, importedSections: count });
 });
 
-app.post("/api/admin/reset", requireAuth, (_req, res) => {
-  seedPortfolioSections(true);
-  logActivity("DATA_RESET", "Reset portfolio content to default seed");
-  res.json({ ok: true });
+app.delete("/api/admin/enquiries/:id", requireAuth, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    await deleteEnquiry(id);
+    await logActivity("ENQUIRY_DELETED", `Enquiry #${id} deleted`);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("[api/admin/enquiries/:id DELETE]", err);
+    res.status(500).json({ error: "Failed to delete enquiry" });
+  }
+});
+
+app.get("/api/admin/export", requireAuth, async (_req, res) => {
+  try {
+    const { data } = await getAllSections();
+    res.setHeader("Content-Disposition", 'attachment; filename="portfolio-backup.json"');
+    res.json(data);
+  } catch (err) {
+    console.error("[api/admin/export]", err);
+    res.status(500).json({ error: "Failed to export backup" });
+  }
+});
+
+app.post("/api/admin/import", requireAuth, async (req, res) => {
+  try {
+    const payload = req.body;
+    if (!payload || typeof payload !== "object") {
+      return res.status(400).json({ error: "Invalid backup JSON" });
+    }
+    let count = 0;
+    for (const [key, val] of Object.entries(payload)) {
+      if (ALLOWED_SECTIONS.has(key) && val !== undefined) {
+        await saveSection(key, val);
+        count++;
+      }
+    }
+    await logActivity("DATA_IMPORTED", `Imported ${count} sections`);
+    res.json({ ok: true, importedSections: count });
+  } catch (err) {
+    console.error("[api/admin/import]", err);
+    res.status(500).json({ error: "Failed to import backup" });
+  }
+});
+
+app.post("/api/admin/reset", requireAuth, async (_req, res) => {
+  try {
+    await seedPortfolioSections(true);
+    await logActivity("DATA_RESET", "Reset portfolio content to default seed");
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("[api/admin/reset]", err);
+    res.status(500).json({ error: "Failed to reset data" });
+  }
 });
 
 // ---------- STATIC SERVING & SSR THEME/META INJECTION ----------
@@ -540,7 +607,7 @@ function buildThemeStyleString(theme) {
   return decls.join(";");
 }
 
-function sendPortfolioHtml(_req, res) {
+async function sendPortfolioHtml(_req, res) {
   const indexPath = path.join(DIST_DIR, "index.html");
   if (!fs.existsSync(indexPath)) {
     return res.status(503).send("Frontend build missing. Run `npm run build` in the frontend directory.");
@@ -548,7 +615,7 @@ function sendPortfolioHtml(_req, res) {
 
   let html = fs.readFileSync(indexPath, "utf8");
   try {
-    const { theme, meta, profile, uiSettings } = getThemeBootstrap();
+    const { theme, meta, profile, uiSettings } = await getThemeBootstrap();
     const c = theme?.colors || {};
     const themeColor = sanitizeColor(theme?.forceDark ? c.ink : c.butter, "#FFF4C2");
     const themeId = escapeAttr(theme?.id || "default-butter");
@@ -627,14 +694,14 @@ function sendPortfolioHtml(_req, res) {
   res.type("html").send(html);
 }
 
-function sendAdminHtml(_req, res) {
+async function sendAdminHtml(_req, res) {
   const adminPath = path.join(DIST_DIR, "admin.html");
   if (!fs.existsSync(adminPath)) {
     return res.status(503).send("Admin build missing. Run `npm run build` in the frontend directory.");
   }
   let html = fs.readFileSync(adminPath, "utf8");
   try {
-    const { profile } = getThemeBootstrap();
+    const { profile } = await getThemeBootstrap();
     const avatarUrl = resolvePublicAsset(profile?.avatar);
     html = html.replace(
       /<link\s+rel="icon"\s+[^>]*>/i,
@@ -668,7 +735,24 @@ app.use((err, _req, res, _next) => {
   res.status(400).json({ error: err.message || "Bad request" });
 });
 
-app.listen(PORT, () => {
-  console.log(`Portfolio server running at http://localhost:${PORT}`);
-  console.log(`Admin dashboard available at http://localhost:${PORT}/admin`);
-});
+async function start() {
+  try {
+    await initDatabase();
+    const server = app.listen(PORT, () => {
+      console.log(`Portfolio server running at http://localhost:${PORT}`);
+      console.log(`Admin dashboard available at http://localhost:${PORT}/admin`);
+    });
+    const shutdown = async () => {
+      server.close();
+      await closeDatabase();
+      process.exit(0);
+    };
+    process.on("SIGINT", shutdown);
+    process.on("SIGTERM", shutdown);
+  } catch (err) {
+    console.error("[startup] Failed to start server:", err.message || err);
+    process.exit(1);
+  }
+}
+
+start();

@@ -5,6 +5,8 @@ node_modules/
 # Secrets & environment variables
 .env
 .env.*
+!.env.example
+!backend/.env.example
 backend/db/.jwt_secret
 **/.jwt_secret
 

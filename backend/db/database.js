@@ -1,71 +1,124 @@
 const path = require("path");
 const fs = require("fs");
-const { DatabaseSync } = require("node:sqlite");
+const { MongoClient } = require("mongodb");
 const bcrypt = require("bcryptjs");
 const { THEMES } = require("./themes");
 
-const DB_PATH = path.join(__dirname, "portfolio.sqlite");
 const SEED_PATH = path.join(__dirname, "seedData.json");
 
-const db = new DatabaseSync(DB_PATH);
+let client = null;
+let database = null;
+let connected = false;
+let activeDbName = "";
 
-function initDatabase() {
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS portfolio_sections (
-      key TEXT PRIMARY KEY,
-      value TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    );
+function resolveDbName(uri) {
+  if (process.env.MONGODB_DB_NAME && process.env.MONGODB_DB_NAME.trim()) {
+    return process.env.MONGODB_DB_NAME.trim();
+  }
+  try {
+    const parsed = new URL(uri);
+    const fromPath = (parsed.pathname || "").replace(/^\/+/, "").trim();
+    if (fromPath) return fromPath;
+  } catch {}
+  return "ashish_portfolio";
+}
 
-    CREATE TABLE IF NOT EXISTS enquiries (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      email TEXT NOT NULL,
-      phone TEXT DEFAULT '',
-      topic TEXT DEFAULT 'General',
-      message TEXT NOT NULL,
-      status TEXT DEFAULT 'unread',
-      ip TEXT DEFAULT '',
-      created_at TEXT NOT NULL
-    );
+function getDb() {
+  if (!database) {
+    throw new Error("MongoDB is not initialized. Call initDatabase() first.");
+  }
+  return database;
+}
 
-    CREATE TABLE IF NOT EXISTS admin_users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      username TEXT UNIQUE NOT NULL,
-      password_hash TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    );
+function col(name) {
+  return getDb().collection(name);
+}
 
-    CREATE TABLE IF NOT EXISTS activity_logs (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      action TEXT NOT NULL,
-      detail TEXT DEFAULT '',
-      created_at TEXT NOT NULL
+async function nextId(sequenceName) {
+  const res = await col("counters").findOneAndUpdate(
+    { _id: sequenceName },
+    { $inc: { seq: 1 } },
+    { upsert: true, returnDocument: "after" }
+  );
+  const doc = res?.value ?? res;
+  return Number(doc?.seq || 1);
+}
+
+async function initDatabase() {
+  if (connected && database) return database;
+
+  const uri = (process.env.MONGODB_URI || "").trim();
+  if (!uri) {
+    throw new Error(
+      "MONGODB_URI is missing. Add it to backend/.env or your hosting environment variables."
     );
-  `);
+  }
+
+  activeDbName = resolveDbName(uri);
+  client = new MongoClient(uri, {
+    serverSelectionTimeoutMS: 10000
+  });
+
+  await client.connect();
+  database = client.db(activeDbName);
+  await database.command({ ping: 1 });
+  connected = true;
+
+  await Promise.all([
+    col("portfolio_sections").createIndex({ key: 1 }, { unique: true }),
+    col("admin_users").createIndex({ username: 1 }, { unique: true }),
+    col("enquiries").createIndex({ id: 1 }, { unique: true }),
+    col("activity_logs").createIndex({ id: 1 }, { unique: true })
+  ]);
 
   const now = new Date().toISOString();
 
   // Seed default admin user if none exists
-  const adminCount = db.prepare("SELECT COUNT(*) AS cnt FROM admin_users").get().cnt;
+  const adminCount = await col("admin_users").countDocuments();
   if (adminCount === 0) {
     const defaultPassword = process.env.ADMIN_PASSWORD || "ashish@123";
     const hash = bcrypt.hashSync(defaultPassword, 10);
-    db.prepare("INSERT INTO admin_users (username, password_hash, created_at) VALUES (?, ?, ?)").run(
-      "admin",
-      hash,
-      now
+    await col("admin_users").insertOne({
+      id: 1,
+      username: "admin",
+      password_hash: hash,
+      created_at: now
+    });
+    await col("counters").updateOne(
+      { _id: "admin_users" },
+      { $max: { seq: 1 } },
+      { upsert: true }
     );
   }
 
   // Seed portfolio sections if empty
-  const sectionCount = db.prepare("SELECT COUNT(*) AS cnt FROM portfolio_sections").get().cnt;
+  const sectionCount = await col("portfolio_sections").countDocuments();
   if (sectionCount === 0) {
-    seedPortfolioSections();
+    await seedPortfolioSections(false);
+  }
+
+  console.log(`[db] Connected to MongoDB Atlas (database: ${activeDbName})`);
+  return database;
+}
+
+function getDbStatus() {
+  return {
+    type: "mongodb",
+    connected,
+    database: activeDbName
+  };
+}
+
+async function closeDatabase() {
+  if (client) {
+    await client.close();
+    client = null;
+    database = null;
+    connected = false;
   }
 }
 
-function seedPortfolioSections(force = false) {
+async function seedPortfolioSections(force = false) {
   const seed = JSON.parse(fs.readFileSync(SEED_PATH, "utf8"));
   const now = new Date().toISOString();
 
@@ -82,59 +135,70 @@ function seedPortfolioSections(force = false) {
     settings: defaultSettings
   };
 
-  const upsert = db.prepare(
-    force
-      ? "INSERT OR REPLACE INTO portfolio_sections (key, value, updated_at) VALUES (?, ?, ?)"
-      : "INSERT OR IGNORE INTO portfolio_sections (key, value, updated_at) VALUES (?, ?, ?)"
-  );
+  const ops = Object.entries(sectionsMap).map(([key, value]) => ({
+    updateOne: {
+      filter: { key },
+      update: force
+        ? { $set: { key, value, updated_at: now } }
+        : { $setOnInsert: { key, value, updated_at: now } },
+      upsert: true
+    }
+  }));
 
-  for (const [key, value] of Object.entries(sectionsMap)) {
-    upsert.run(key, JSON.stringify(value), now);
+  if (ops.length) {
+    await col("portfolio_sections").bulkWrite(ops);
   }
 }
 
-function getAllSections() {
-  const rows = db.prepare("SELECT key, value, updated_at FROM portfolio_sections").all();
+async function getAllSections() {
+  const rows = await col("portfolio_sections")
+    .find({}, { projection: { _id: 0, key: 1, value: 1, updated_at: 1 } })
+    .toArray();
   const data = {};
   let lastUpdated = null;
   for (const row of rows) {
-    try {
-      data[row.key] = JSON.parse(row.value);
-    } catch {
-      data[row.key] = null;
-    }
-    if (!lastUpdated || row.updated_at > lastUpdated) {
+    data[row.key] = row.value ?? null;
+    if (!lastUpdated || (row.updated_at && row.updated_at > lastUpdated)) {
       lastUpdated = row.updated_at;
     }
   }
   return { data, lastUpdated };
 }
 
-function getSection(key) {
-  const row = db.prepare("SELECT value FROM portfolio_sections WHERE key = ?").get(key);
-  if (!row) return null;
-  return JSON.parse(row.value);
+async function getSection(key) {
+  const row = await col("portfolio_sections").findOne(
+    { key },
+    { projection: { _id: 0, value: 1 } }
+  );
+  return row ? row.value : null;
 }
 
-function saveSection(key, value) {
+async function saveSection(key, value) {
   const now = new Date().toISOString();
-  db.prepare(
-    "INSERT INTO portfolio_sections (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at"
-  ).run(key, JSON.stringify(value), now);
+  await col("portfolio_sections").updateOne(
+    { key },
+    { $set: { key, value, updated_at: now } },
+    { upsert: true }
+  );
   return now;
 }
 
-function getPublicPortfolio() {
-  const { data } = getAllSections();
-  const settings = data.settings || { themeId: "default-butter", customColors: {} };
-  const baseTheme = THEMES[settings.themeId] || THEMES["default-butter"];
-  const mergedTheme = {
+function mergeTheme(settings) {
+  const s = settings || { themeId: "default-butter", customColors: {} };
+  const baseTheme = THEMES[s.themeId] || THEMES["default-butter"];
+  return {
     ...baseTheme,
     colors: {
       ...baseTheme.colors,
-      ...(settings.customColors || {})
+      ...(s.customColors || {})
     }
   };
+}
+
+async function getPublicPortfolio() {
+  const { data } = await getAllSections();
+  const settings = data.settings || { themeId: "default-butter", customColors: {} };
+  const mergedTheme = mergeTheme(settings);
 
   // Strip sensitive fields like geminiKey before sending publicly
   const safeChat = data.chat ? { ...data.chat } : {};
@@ -172,20 +236,23 @@ function getPublicPortfolio() {
   };
 }
 
-function getThemeBootstrap() {
-  const settings = getSection("settings") || { themeId: "default-butter", customColors: {} };
-  const baseTheme = THEMES[settings.themeId] || THEMES["default-butter"];
-  const mergedTheme = {
-    ...baseTheme,
-    colors: {
-      ...baseTheme.colors,
-      ...(settings.customColors || {})
-    }
-  };
+async function getThemeBootstrap() {
+  const [settingsDoc, metaDoc, profileDoc] = await col("portfolio_sections")
+    .find(
+      { key: { $in: ["settings", "meta", "profile"] } },
+      { projection: { _id: 0, key: 1, value: 1 } }
+    )
+    .toArray()
+    .then(rows => {
+      const map = Object.fromEntries(rows.map(r => [r.key, r.value]));
+      return [map.settings, map.meta, map.profile];
+    });
+
+  const settings = settingsDoc || { themeId: "default-butter", customColors: {} };
   return {
-    theme: mergedTheme,
-    meta: getSection("meta") || {},
-    profile: getSection("profile") || {},
+    theme: mergeTheme(settings),
+    meta: metaDoc || {},
+    profile: profileDoc || {},
     uiSettings: {
       enableSound: settings.enableSound !== false,
       enableTrail: settings.enableTrail !== false,
@@ -194,22 +261,97 @@ function getThemeBootstrap() {
   };
 }
 
-function logActivity(action, detail = "") {
-  db.prepare("INSERT INTO activity_logs (action, detail, created_at) VALUES (?, ?, ?)").run(
-    action,
-    detail,
-    new Date().toISOString()
+async function getAdminByUsername(username) {
+  return col("admin_users").findOne({ username }, { projection: { _id: 0 } });
+}
+
+async function getAdminById(id) {
+  return col("admin_users").findOne({ id: Number(id) }, { projection: { _id: 0 } });
+}
+
+async function updateAdminPassword(id, passwordHash) {
+  await col("admin_users").updateOne(
+    { id: Number(id) },
+    { $set: { password_hash: passwordHash } }
   );
 }
 
+async function createEnquiry({ name, email, phone, topic, message, ip }) {
+  const id = await nextId("enquiries");
+  const now = new Date().toISOString();
+  await col("enquiries").insertOne({
+    id,
+    name,
+    email,
+    phone,
+    topic,
+    message,
+    status: "unread",
+    ip,
+    created_at: now
+  });
+  return id;
+}
+
+async function getEnquiries() {
+  return col("enquiries")
+    .find({}, { projection: { _id: 0 } })
+    .sort({ id: -1 })
+    .toArray();
+}
+
+async function countEnquiries() {
+  const [unreadCount, totalEnquiries] = await Promise.all([
+    col("enquiries").countDocuments({ status: "unread" }),
+    col("enquiries").countDocuments()
+  ]);
+  return { unreadCount, totalEnquiries };
+}
+
+async function updateEnquiryStatus(id, status) {
+  await col("enquiries").updateOne({ id: Number(id) }, { $set: { status } });
+}
+
+async function deleteEnquiry(id) {
+  await col("enquiries").deleteOne({ id: Number(id) });
+}
+
+async function logActivity(action, detail = "") {
+  const id = await nextId("activity_logs");
+  await col("activity_logs").insertOne({
+    id,
+    action,
+    detail,
+    created_at: new Date().toISOString()
+  });
+}
+
+async function getRecentLogs(limit = 12) {
+  return col("activity_logs")
+    .find({}, { projection: { _id: 0 } })
+    .sort({ id: -1 })
+    .limit(limit)
+    .toArray();
+}
+
 module.exports = {
-  db,
   initDatabase,
+  closeDatabase,
+  getDbStatus,
   seedPortfolioSections,
   getAllSections,
   getSection,
   saveSection,
   getPublicPortfolio,
   getThemeBootstrap,
-  logActivity
+  getAdminByUsername,
+  getAdminById,
+  updateAdminPassword,
+  createEnquiry,
+  getEnquiries,
+  countEnquiries,
+  updateEnquiryStatus,
+  deleteEnquiry,
+  logActivity,
+  getRecentLogs
 };
