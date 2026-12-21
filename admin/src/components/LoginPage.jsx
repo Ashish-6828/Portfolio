@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 
 export function LoginPage({ onLogin, toast }) {
-  const [username, setUsername] = useState("admin");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -20,8 +20,7 @@ export function LoginPage({ onLogin, toast }) {
   return (
     <div className="login-wrap">
       <form className="login-card" onSubmit={handleSubmit}>
-        <div className="login-logo">&lt;Ashish/K&gt;</div>
-        <p className="login-sub">Sign in to manage portfolio content, color themes, and enquiries.</p>
+
         <div className="field">
           <label>Username</label>
           <input
@@ -46,11 +45,7 @@ export function LoginPage({ onLogin, toast }) {
         <button className="btn btn-primary" style={{ width: "100%", marginTop: 6 }} type="submit" disabled={busy}>
           {busy ? "Signing in..." : "Sign In →"}
         </button>
-        <div className="login-hint">
-          Default credentials: admin / ashish@123
-          <br />
-          Change your password anytime in Security &amp; Backup.
-        </div>
+
       </form>
     </div>
   );
