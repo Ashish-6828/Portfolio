@@ -425,7 +425,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Toast */
 .toast {
   position: fixed;
-  bottom: 22px;
+  top: 22px;
   right: 22px;
   background: var(--bg-card);
   border: 1px solid var(--accent);
