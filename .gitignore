@@ -5,7 +5,7 @@ node_modules/
 # Secrets & environment variables
 .env
 .env.*
-ashish/db/.jwt_secret
+backend/db/.jwt_secret
 **/.jwt_secret
 
 # OS & editor files

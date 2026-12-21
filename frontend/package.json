@@ -1,0 +1,23 @@
+{
+  "name": "ashish-portfolio-frontend",
+  "version": "1.0.0",
+  "description": "React + Vite + Three.js + GSAP frontend for Ashish Kumar Yadav's portfolio and admin dashboard",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "ashish-portfolio": "file:..",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.30",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.2"
+  }
+}

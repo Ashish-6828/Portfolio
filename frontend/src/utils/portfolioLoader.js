@@ -1,4 +1,4 @@
-import seedData from "../../db/seedData.json";
+import seedData from "../data/seedData.json";
 
 export const DEFAULT_PORTFOLIO = seedData;
 

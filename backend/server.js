@@ -22,7 +22,7 @@ const { THEMES } = require("./db/themes");
 
 const PORT = Number(process.env.PORT || 5000);
 const UPLOAD_DIR = path.join(__dirname, "uploads");
-const DIST_DIR = path.join(__dirname, "dist");
+const DIST_DIR = process.env.FRONTEND_DIST_DIR || path.join(__dirname, "..", "frontend", "dist");
 const SECRET_FILE = path.join(__dirname, "db", ".jwt_secret");
 
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
