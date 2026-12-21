@@ -124,7 +124,7 @@ export function applyPortfolioTheme(data) {
 
 export async function loadPortfolio() {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 10000);
+  const timer = setTimeout(() => controller.abort(), 25000);
   try {
     const res = await fetch("/api/portfolio", {
       headers: { Accept: "application/json" },

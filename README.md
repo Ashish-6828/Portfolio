@@ -32,6 +32,14 @@ MONGODB_DB_NAME=ashish_portfolio
 ```
 > **Security:** Never commit `backend/.env` to GitHub. When deploying on Render / Railway / etc., set `MONGODB_URI` (and optionally `JWT_SECRET`, `ADMIN_PASSWORD`) in the hosting dashboard's Environment Variables.
 
+### Live Deployment (Split Hosting)
+- **Backend (Render):** `https://portfolio-do9x.onrender.com`
+  - Root Directory: `backend`, Build Command: `npm install`, Start Command: `node server.js`
+  - Env vars: `MONGODB_URI`, `MONGODB_DB_NAME=ashish_portfolio`, `JWT_SECRET`
+- **Frontend (Netlify):**
+  - Base directory: `frontend`, Build command: `npm run build`, Publish directory: `dist`
+  - `frontend/netlify.toml` proxies `/api/*` and `/uploads/*` directly to the Render backend (no CORS issues).
+
 ### Install dependencies
 ```bash
 npm run install:all
