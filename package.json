@@ -4,10 +4,10 @@
   "private": true,
   "description": "Ashish Kumar Yadav Portfolio — separated backend & frontend",
   "scripts": {
-    "install:all": "npm --prefix backend install && npm --prefix forntend install",
-    "build": "npm --prefix forntend run build",
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "build": "npm --prefix frontend run build",
     "start": "npm --prefix backend start",
     "dev:backend": "npm --prefix backend run dev",
-    "dev:frontend": "npm --prefix forntend run dev"
+    "dev:frontend": "npm --prefix frontend run dev"
   }
 }
