@@ -118,13 +118,13 @@ export function AdminApp() {
   async function handleLogin(email, password) {
     const res = await adminApi("/api/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify({ email, username: email, password })
     });
     localStorage.setItem(TOKEN_KEY, res.token);
     setAdminUser(res.user);
     setToken(res.token);
     navigate("/dashboard", { replace: true });
-    toast(`Signed in as ${res.user.email}`);
+    toast(`Signed in as ${res.user.email || res.user.username}`);
   }
 
   async function handleSaveSection(key, value, message) {
@@ -253,7 +253,9 @@ export function AdminApp() {
             <h1>{pageTitle}</h1>
           </div>
           <div className="topbar-actions">
-            {adminUser?.email && <span className="chip">{adminUser.email}</span>}
+            {(adminUser?.email || adminUser?.username) && (
+              <span className="chip">{adminUser.email || adminUser.username}</span>
+            )}
             <span className="chip">Theme: {overview?.stats?.activeTheme || ""}</span>
             <a className="btn btn-sm" href={PORTFOLIO_URL} target="_blank" rel="noopener">
               Preview Frontend ↗
