@@ -18,7 +18,8 @@ const {
   saveSection,
   getPublicPortfolio,
   getThemeBootstrap,
-  getAdminByUsername,
+  getAdminByEmail,
+  getAdminEmail,
   getAdminById,
   updateAdminPassword,
   createEnquiry,
@@ -104,7 +105,7 @@ const upload = multer({
   }
 });
 
-// Simple in-memory rate limiter for contact form
+// Simple in-memory rate limiter for contact form and login
 const contactRateMap = new Map();
 function checkContactRateLimit(ip) {
   const now = Date.now();
@@ -117,13 +118,29 @@ function checkContactRateLimit(ip) {
   return true;
 }
 
-// Auth middleware
+const loginRateMap = new Map();
+function checkLoginRateLimit(ip) {
+  const now = Date.now();
+  const windowMs = 15 * 60 * 1000;
+  const maxReqs = 10;
+  const entries = (loginRateMap.get(ip) || []).filter(ts => now - ts < windowMs);
+  if (entries.length >= maxReqs) return false;
+  entries.push(now);
+  loginRateMap.set(ip, entries);
+  return true;
+}
+
+// Auth middleware — enforces single authorized admin Gmail + role
 function requireAuth(req, res, next) {
   const auth = req.headers.authorization || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
   if (!token) return res.status(401).json({ error: "Authentication required" });
   try {
     const payload = jwt.verify(token, JWT_SECRET);
+    const adminEmail = getAdminEmail();
+    if (!payload || payload.role !== "admin" || String(payload.email || "").toLowerCase() !== adminEmail) {
+      return res.status(403).json({ error: "Unauthorized admin account" });
+    }
     req.user = payload;
     next();
   } catch {
@@ -313,17 +330,32 @@ app.post("/api/chat", async (req, res) => {
 
 app.post("/api/auth/login", async (req, res) => {
   try {
-    const { username, password } = req.body || {};
-    if (!username || !password) {
-      return res.status(400).json({ error: "Username and password required" });
+    const ip = req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket.remoteAddress || "";
+    if (!checkLoginRateLimit(ip)) {
+      return res.status(429).json({ error: "Too many login attempts. Please wait 15 minutes and try again." });
     }
-    const user = await getAdminByUsername(String(username).trim());
+
+    const { email, password } = req.body || {};
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    if (!cleanEmail || !password) {
+      return res.status(400).json({ error: "Gmail and password are required" });
+    }
+    if (!/^[^\s@]+@gmail\.com$/i.test(cleanEmail)) {
+      return res.status(400).json({ error: "Only the authorized @gmail.com admin account is allowed" });
+    }
+
+    const user = await getAdminByEmail(cleanEmail);
     if (!user || !bcrypt.compareSync(String(password), user.password_hash)) {
-      return res.status(401).json({ error: "Invalid username or password" });
+      return res.status(401).json({ error: "Invalid admin Gmail or password" });
     }
-    const token = jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, { expiresIn: "7d" });
-    await logActivity("ADMIN_LOGIN", `User ${user.username} logged in`);
-    res.json({ ok: true, token, user: { id: user.id, username: user.username } });
+
+    const token = jwt.sign(
+      { id: user.id, email: user.email, role: "admin" },
+      JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+    await logActivity("ADMIN_LOGIN", `Admin ${user.email} logged in`);
+    res.json({ ok: true, token, user: { id: user.id, email: user.email, role: "admin" } });
   } catch (err) {
     console.error("[api/auth/login]", err);
     res.status(500).json({ error: "Login failed" });
@@ -331,7 +363,7 @@ app.post("/api/auth/login", async (req, res) => {
 });
 
 app.get("/api/auth/me", requireAuth, (req, res) => {
-  res.json({ ok: true, user: { id: req.user.id, username: req.user.username } });
+  res.json({ ok: true, user: { id: req.user.id, email: req.user.email, role: req.user.role } });
 });
 
 app.post("/api/auth/password", requireAuth, async (req, res) => {

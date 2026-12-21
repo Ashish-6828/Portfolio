@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { PORTFOLIO_URL, TOKEN_KEY, adminApi } from "../utils/adminApi";
 import { LoginPage } from "./LoginPage";
 import { OverviewTab } from "./OverviewTab";
@@ -14,9 +15,47 @@ import { EnquiriesTab } from "./EnquiriesTab";
 import { ChatbotTab } from "./ChatbotTab";
 import { SystemTab } from "./SystemTab";
 
+function ProtectedRoute({ status, children }) {
+  if (status === "checking") {
+    return (
+      <div className="login-wrap">
+        <div className="login-card" style={{ textAlign: "center" }}>
+          <div className="brand-title" style={{ marginBottom: 8 }}>&lt;Ashish/K&gt;</div>
+          <p className="login-sub" style={{ margin: 0 }}>Verifying admin session...</p>
+        </div>
+      </div>
+    );
+  }
+  if (status !== "authenticated") {
+    return <Navigate to="/login" replace />;
+  }
+  return children;
+}
+
+const ROUTE_TITLES = {
+  "/dashboard": "Dashboard",
+  "/themes": "Appearance & Themes",
+  "/enquiries": "Enquiries Inbox",
+  "/profile": "Profile, Hero & Meta",
+  "/about": "About & Marquee",
+  "/featured": "Featured Projects",
+  "/workbench": "Workbench Projects",
+  "/skills": "Skills & 3D Keyboard",
+  "/experience": "Experience & Education",
+  "/contact": "Links, Contact & Footer",
+  "/chatbot": "AI Chatbot (Lakshmi)",
+  "/system": "Security & Backup"
+};
+
 export function AdminApp() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || "");
-  const [tab, setTab] = useState("overview");
+  const [authStatus, setAuthStatus] = useState(() =>
+    localStorage.getItem(TOKEN_KEY) ? "checking" : "unauthenticated"
+  );
+  const [adminUser, setAdminUser] = useState(null);
   const [overview, setOverview] = useState(null);
   const [portfolio, setPortfolio] = useState(null);
   const [themes, setThemes] = useState([]);
@@ -35,38 +74,57 @@ export function AdminApp() {
     (notify = true) => {
       localStorage.removeItem(TOKEN_KEY);
       setToken("");
+      setAdminUser(null);
       setPortfolio(null);
+      setOverview(null);
+      setEnquiries([]);
+      setAuthStatus("unauthenticated");
+      navigate("/login", { replace: true });
       if (notify) toast("Logged out");
     },
-    [toast]
+    [navigate, toast]
   );
 
   const loadAll = useCallback(async () => {
-    const [ov, pf, eq] = await Promise.all([
+    const [me, ov, pf, eq] = await Promise.all([
+      adminApi("/api/auth/me", {}, () => logout(false)),
       adminApi("/api/admin/overview", {}, () => logout(false)),
       adminApi("/api/admin/portfolio", {}, () => logout(false)),
       adminApi("/api/admin/enquiries", {}, () => logout(false))
     ]);
+    setAdminUser(me.user);
     setOverview(ov);
     setPortfolio(pf.data);
     setThemes(pf.themes || []);
     setEnquiries(eq.enquiries || []);
+    setAuthStatus("authenticated");
   }, [logout]);
 
   useEffect(() => {
-    if (token) {
-      loadAll().catch(() => {});
+    if (!token) {
+      setAuthStatus("unauthenticated");
+      return;
     }
+    setAuthStatus("checking");
+    loadAll().catch(() => {
+      localStorage.removeItem(TOKEN_KEY);
+      setToken("");
+      setAdminUser(null);
+      setPortfolio(null);
+      setAuthStatus("unauthenticated");
+    });
   }, [token, loadAll]);
 
-  async function handleLogin(username, password) {
+  async function handleLogin(email, password) {
     const res = await adminApi("/api/auth/login", {
       method: "POST",
-      body: JSON.stringify({ username, password })
+      body: JSON.stringify({ email, password })
     });
     localStorage.setItem(TOKEN_KEY, res.token);
+    setAdminUser(res.user);
     setToken(res.token);
-    toast("Welcome back!");
+    navigate("/dashboard", { replace: true });
+    toast(`Signed in as ${res.user.email}`);
   }
 
   async function handleSaveSection(key, value, message) {
@@ -107,144 +165,197 @@ export function AdminApp() {
     await loadAll();
   }
 
+  const handleNavigateTab = useCallback(
+    tabId => {
+      const target = tabId === "overview" ? "/dashboard" : `/${tabId}`;
+      navigate(target);
+      setSidebarOpen(false);
+    },
+    [navigate]
+  );
+
   const unread = enquiries.filter(e => e.status === "unread").length;
   const navGroups = [
     {
       label: "General",
       items: [
-        { id: "overview", label: "Dashboard" },
-        { id: "themes", label: "Appearance & Themes" },
-        { id: "enquiries", label: "Enquiries Inbox", badge: unread || null }
+        { to: "/dashboard", label: "Dashboard" },
+        { to: "/themes", label: "Appearance & Themes" },
+        { to: "/enquiries", label: "Enquiries Inbox", badge: unread || null }
       ]
     },
     {
       label: "Portfolio Content",
       items: [
-        { id: "profile", label: "Profile, Hero & Meta" },
-        { id: "about", label: "About & Marquee" },
-        { id: "featured", label: "Featured Projects" },
-        { id: "workbench", label: "Workbench Projects" },
-        { id: "skills", label: "Skills & 3D Keyboard" },
-        { id: "experience", label: "Experience & Education" },
-        { id: "contact", label: "Links, Contact & Footer" }
+        { to: "/profile", label: "Profile, Hero & Meta" },
+        { to: "/about", label: "About & Marquee" },
+        { to: "/featured", label: "Featured Projects" },
+        { to: "/workbench", label: "Workbench Projects" },
+        { to: "/skills", label: "Skills & 3D Keyboard" },
+        { to: "/experience", label: "Experience & Education" },
+        { to: "/contact", label: "Links, Contact & Footer" }
       ]
     },
     {
       label: "System",
       items: [
-        { id: "chatbot", label: "AI Chatbot (Lakshmi)" },
-        { id: "system", label: "Security & Backup" }
+        { to: "/chatbot", label: "AI Chatbot (Lakshmi)" },
+        { to: "/system", label: "Security & Backup" }
       ]
     }
   ];
 
-  const tabTitle = navGroups.flatMap(g => g.items).find(i => i.id === tab)?.label || "Dashboard";
+  const pageTitle = ROUTE_TITLES[location.pathname] || "Dashboard";
 
-  return (
-    <>
-      {!token || !portfolio ? (
-        <LoginPage onLogin={handleLogin} toast={toast} />
-      ) : (
-        <div className="layout">
-          <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
-            <div className="brand">
-              <span className="brand-title">{portfolio.meta?.logo || "<Ashish/K>"}</span>
-              <span className="brand-badge">ADMIN</span>
-            </div>
-            {navGroups.map(g => (
-              <div className="nav-group" key={g.label}>
-                <div className="nav-group-label">{g.label}</div>
-                {g.items.map(it => (
-                  <button
-                    key={it.id}
-                    className={`nav-item${tab === it.id ? " active" : ""}`}
-                    onClick={() => {
-                      setTab(it.id);
-                      setSidebarOpen(false);
-                    }}
-                  >
-                    <span>{it.label}</span>
-                    {it.badge ? <span className="nav-pill">{it.badge}</span> : null}
-                  </button>
-                ))}
-              </div>
+  const dashboardLayout = portfolio ? (
+    <div className="layout">
+      <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
+        <div className="brand">
+          <span className="brand-title">{portfolio.meta?.logo || "<Ashish/K>"}</span>
+          <span className="brand-badge">ADMIN</span>
+        </div>
+        {navGroups.map(g => (
+          <div className="nav-group" key={g.label}>
+            <div className="nav-group-label">{g.label}</div>
+            {g.items.map(it => (
+              <NavLink
+                key={it.to}
+                to={it.to}
+                className={({ isActive }) => `nav-item${isActive ? " active" : ""}`}
+                onClick={() => setSidebarOpen(false)}
+              >
+                <span>{it.label}</span>
+                {it.badge ? <span className="nav-pill">{it.badge}</span> : null}
+              </NavLink>
             ))}
-            <div className="sidebar-foot">
-              <a className="btn" href={PORTFOLIO_URL} target="_blank" rel="noopener">
-                Open Live Portfolio ↗
-              </a>
-              <button className="btn btn-danger" type="button" onClick={() => logout()}>
-                Logout
-              </button>
-            </div>
-          </aside>
+          </div>
+        ))}
+        <div className="sidebar-foot">
+          <a className="btn" href={PORTFOLIO_URL} target="_blank" rel="noopener">
+            Open Live Portfolio ↗
+          </a>
+          <button className="btn btn-danger" type="button" onClick={() => logout()}>
+            Logout
+          </button>
+        </div>
+      </aside>
 
-          <div className="main">
-            <header className="topbar">
-              <div className="topbar-left">
-                <button
-                  className="btn btn-sm mobile-toggle"
-                  type="button"
-                  onClick={() => setSidebarOpen(s => !s)}
-                >
-                  ☰
-                </button>
-                <h1>{tabTitle}</h1>
-              </div>
-              <div className="topbar-actions">
-                <span className="chip">Theme: {overview?.stats?.activeTheme || ""}</span>
-                <a className="btn btn-sm" href={PORTFOLIO_URL} target="_blank" rel="noopener">
-                  Preview Frontend ↗
-                </a>
-              </div>
-            </header>
+      <div className="main">
+        <header className="topbar">
+          <div className="topbar-left">
+            <button
+              className="btn btn-sm mobile-toggle"
+              type="button"
+              onClick={() => setSidebarOpen(s => !s)}
+            >
+              ☰
+            </button>
+            <h1>{pageTitle}</h1>
+          </div>
+          <div className="topbar-actions">
+            {adminUser?.email && <span className="chip">{adminUser.email}</span>}
+            <span className="chip">Theme: {overview?.stats?.activeTheme || ""}</span>
+            <a className="btn btn-sm" href={PORTFOLIO_URL} target="_blank" rel="noopener">
+              Preview Frontend ↗
+            </a>
+          </div>
+        </header>
 
-            <main className="content">
-              {tab === "overview" && <OverviewTab overview={overview} onNavigate={setTab} />}
-              {tab === "themes" && (
+        <main className="content">
+          <Routes>
+            <Route path="/dashboard" element={<OverviewTab overview={overview} onNavigate={handleNavigateTab} />} />
+            <Route
+              path="/themes"
+              element={
                 <ThemesTab portfolio={portfolio} themes={themes} onUpdateTheme={handleUpdateTheme} toast={toast} />
-              )}
-              {tab === "enquiries" && (
+              }
+            />
+            <Route
+              path="/enquiries"
+              element={
                 <EnquiriesTab
                   enquiries={enquiries}
                   onSetStatus={handleEnquiryStatus}
                   onDelete={handleEnquiryDelete}
                   toast={toast}
                 />
-              )}
-              {tab === "profile" && (
+              }
+            />
+            <Route
+              path="/profile"
+              element={
                 <ProfileTab
                   portfolio={portfolio}
                   onSaveSection={handleSaveSection}
                   toast={toast}
                   onUnauthorized={() => logout(false)}
                 />
-              )}
-              {tab === "about" && <AboutTab portfolio={portfolio} onSaveSection={handleSaveSection} toast={toast} />}
-              {tab === "featured" && (
+              }
+            />
+            <Route
+              path="/about"
+              element={<AboutTab portfolio={portfolio} onSaveSection={handleSaveSection} toast={toast} />}
+            />
+            <Route
+              path="/featured"
+              element={
                 <FeaturedTab
                   portfolio={portfolio}
                   onSaveSection={handleSaveSection}
                   toast={toast}
                   onUnauthorized={() => logout(false)}
                 />
-              )}
-              {tab === "workbench" && (
-                <WorkbenchTab portfolio={portfolio} onSaveSection={handleSaveSection} toast={toast} />
-              )}
-              {tab === "skills" && <SkillsTab portfolio={portfolio} onSaveSection={handleSaveSection} toast={toast} />}
-              {tab === "experience" && (
-                <ExperienceTab portfolio={portfolio} onSaveSection={handleSaveSection} toast={toast} />
-              )}
-              {tab === "contact" && <ContactTab portfolio={portfolio} onSaveSection={handleSaveSection} toast={toast} />}
-              {tab === "chatbot" && <ChatbotTab portfolio={portfolio} onSaveSection={handleSaveSection} toast={toast} />}
-              {tab === "system" && (
-                <SystemTab onReload={loadAll} onUnauthorized={() => logout(false)} toast={toast} />
-              )}
-            </main>
-          </div>
-        </div>
-      )}
+              }
+            />
+            <Route
+              path="/workbench"
+              element={<WorkbenchTab portfolio={portfolio} onSaveSection={handleSaveSection} toast={toast} />}
+            />
+            <Route
+              path="/skills"
+              element={<SkillsTab portfolio={portfolio} onSaveSection={handleSaveSection} toast={toast} />}
+            />
+            <Route
+              path="/experience"
+              element={<ExperienceTab portfolio={portfolio} onSaveSection={handleSaveSection} toast={toast} />}
+            />
+            <Route
+              path="/contact"
+              element={<ContactTab portfolio={portfolio} onSaveSection={handleSaveSection} toast={toast} />}
+            />
+            <Route
+              path="/chatbot"
+              element={<ChatbotTab portfolio={portfolio} onSaveSection={handleSaveSection} toast={toast} />}
+            />
+            <Route
+              path="/system"
+              element={<SystemTab onReload={loadAll} onUnauthorized={() => logout(false)} toast={toast} />}
+            />
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          </Routes>
+        </main>
+      </div>
+    </div>
+  ) : null;
+
+  return (
+    <>
+      <Routes>
+        <Route
+          path="/login"
+          element={
+            authStatus === "authenticated" ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <LoginPage onLogin={handleLogin} toast={toast} />
+            )
+          }
+        />
+        <Route
+          path="/*"
+          element={<ProtectedRoute status={authStatus}>{dashboardLayout}</ProtectedRoute>}
+        />
+      </Routes>
 
       <div className={`toast${toastState.show ? " show" : ""}${toastState.err ? " err" : ""}`} aria-live="polite">
         {toastState.msg}

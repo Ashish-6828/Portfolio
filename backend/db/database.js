@@ -5,6 +5,7 @@ const bcrypt = require("bcryptjs");
 const { THEMES } = require("./themes");
 
 const SEED_PATH = path.join(__dirname, "seedData.json");
+const ADMIN_EMAIL = String(process.env.ADMIN_EMAIL || "ak6921584@gmail.com").trim().toLowerCase();
 
 let client = null;
 let database = null;
@@ -66,21 +67,23 @@ async function initDatabase() {
 
   await Promise.all([
     col("portfolio_sections").createIndex({ key: 1 }, { unique: true }),
-    col("admin_users").createIndex({ username: 1 }, { unique: true }),
+    col("admin_users").createIndex({ email: 1 }, { unique: true, sparse: true }),
     col("enquiries").createIndex({ id: 1 }, { unique: true }),
     col("activity_logs").createIndex({ id: 1 }, { unique: true })
   ]);
 
   const now = new Date().toISOString();
 
-  // Seed default admin user if none exists
-  const adminCount = await col("admin_users").countDocuments();
-  if (adminCount === 0) {
+  // Enforce single admin account bound to ADMIN_EMAIL (migrate existing admin hash in place)
+  const existingAdmins = await col("admin_users").find({}).sort({ id: 1 }).toArray();
+  if (existingAdmins.length === 0) {
     const defaultPassword = process.env.ADMIN_PASSWORD || "ashish@123";
     const hash = bcrypt.hashSync(defaultPassword, 10);
     await col("admin_users").insertOne({
       id: 1,
-      username: "admin",
+      email: ADMIN_EMAIL,
+      username: ADMIN_EMAIL,
+      role: "admin",
       password_hash: hash,
       created_at: now
     });
@@ -89,6 +92,21 @@ async function initDatabase() {
       { $max: { seq: 1 } },
       { upsert: true }
     );
+  } else {
+    const primary = existingAdmins.find(a => (a.email || "").toLowerCase() === ADMIN_EMAIL) || existingAdmins[0];
+    await col("admin_users").updateOne(
+      { _id: primary._id },
+      {
+        $set: {
+          id: 1,
+          email: ADMIN_EMAIL,
+          username: ADMIN_EMAIL,
+          role: "admin"
+        }
+      }
+    );
+    // Remove any extra admin accounts so strictly one admin exists
+    await col("admin_users").deleteMany({ _id: { $ne: primary._id } });
   }
 
   // Seed portfolio sections if empty
@@ -261,8 +279,14 @@ async function getThemeBootstrap() {
   };
 }
 
-async function getAdminByUsername(username) {
-  return col("admin_users").findOne({ username }, { projection: { _id: 0 } });
+async function getAdminByEmail(email) {
+  const normalized = String(email || "").trim().toLowerCase();
+  if (!normalized || normalized !== ADMIN_EMAIL) return null;
+  return col("admin_users").findOne({ email: normalized }, { projection: { _id: 0 } });
+}
+
+function getAdminEmail() {
+  return ADMIN_EMAIL;
 }
 
 async function getAdminById(id) {
@@ -344,7 +368,8 @@ module.exports = {
   saveSection,
   getPublicPortfolio,
   getThemeBootstrap,
-  getAdminByUsername,
+  getAdminByEmail,
+  getAdminEmail,
   getAdminById,
   updateAdminPassword,
   createEnquiry,
