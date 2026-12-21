@@ -1,6 +1,6 @@
 # Ashish Kumar Yadav — Portfolio
 
-Full-stack portfolio website with an Admin Dashboard, separated into `backend/` and `frontend/`.
+Full-stack portfolio website with an Admin Dashboard, separated into `backend/` and `forntend/`.
 
 ## Folder Structure
 
@@ -10,7 +10,7 @@ Full-stack portfolio website with an Admin Dashboard, separated into `backend/` 
 │   ├── package.json
 │   ├── db/           # database.js, themes.js, seedData.json, portfolio.sqlite
 │   └── uploads/      # Uploaded images (portrait, project screenshots)
-├── frontend/         # React 19 + Vite + Three.js + GSAP (public portfolio + /admin UI)
+├── forntend/         # React 19 + Vite + Three.js + GSAP (public portfolio + /admin UI)
 │   ├── index.html
 │   ├── admin.html
 │   ├── vite.config.js

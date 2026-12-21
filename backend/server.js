@@ -22,7 +22,7 @@ const { THEMES } = require("./db/themes");
 
 const PORT = Number(process.env.PORT || 5000);
 const UPLOAD_DIR = path.join(__dirname, "uploads");
-const DIST_DIR = process.env.FRONTEND_DIST_DIR || path.join(__dirname, "..", "frontend", "dist");
+const DIST_DIR = process.env.FRONTEND_DIST_DIR || path.join(__dirname, "..", "forntend", "dist");
 const SECRET_FILE = path.join(__dirname, "db", ".jwt_secret");
 
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -543,7 +543,7 @@ function buildThemeStyleString(theme) {
 function sendPortfolioHtml(_req, res) {
   const indexPath = path.join(DIST_DIR, "index.html");
   if (!fs.existsSync(indexPath)) {
-    return res.status(503).send("Frontend build missing. Run `npm run build` in the ashish directory.");
+    return res.status(503).send("Frontend build missing. Run `npm run build` in the forntend directory.");
   }
 
   let html = fs.readFileSync(indexPath, "utf8");
@@ -630,7 +630,7 @@ function sendPortfolioHtml(_req, res) {
 function sendAdminHtml(_req, res) {
   const adminPath = path.join(DIST_DIR, "admin.html");
   if (!fs.existsSync(adminPath)) {
-    return res.status(503).send("Admin build missing. Run `npm run build` in the ashish directory.");
+    return res.status(503).send("Admin build missing. Run `npm run build` in the forntend directory.");
   }
   let html = fs.readFileSync(adminPath, "utf8");
   try {
